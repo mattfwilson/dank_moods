@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-theming-engine-01-PLAN.md
-last_updated: "2026-03-17T17:08:36.521Z"
+stopped_at: Completed 02-theming-engine-02-PLAN.md
+last_updated: "2026-03-17T17:12:37.415Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 8
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -54,6 +54,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-token-schema P02 | 2 | 2 tasks | 4 files |
 | Phase 01-token-schema P03 | 2 | 2 tasks | 3 files |
 | Phase 02-theming-engine P01 | 4min | 1 tasks | 15 files |
+| Phase 02-theming-engine P02 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,8 @@ Recent decisions affecting current work:
 - [Phase 02-theming-engine]: Manual Next.js scaffold used: create-next-app rejected 'Plans' directory name (capital letter npm restriction)
 - [Phase 02-theming-engine]: shadcn v4 API changed: no New York style prompt; used nova preset + patched components.json style to 'new-york'
 - [Phase 02-theming-engine]: Tailwind v4 config: uses @import 'tailwindcss' and @tailwindcss/postcss, no tailwind.config.js needed
+- [Phase 02-theming-engine]: culori v4 uses oklch() + formatCss() not convertOklch/formatOklch — plan referenced wrong API, auto-fixed to correct v4 API
+- [Phase 02-theming-engine]: Added @/ path alias to vitest.config.ts resolve.alias — required for @/lib/ imports in test files
 
 ### Pending Todos
 
@@ -87,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T17:08:36.519Z
-Stopped at: Completed 02-theming-engine-01-PLAN.md
+Last session: 2026-03-17T17:12:37.412Z
+Stopped at: Completed 02-theming-engine-02-PLAN.md
 Resume file: None
