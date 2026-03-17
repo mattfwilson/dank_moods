@@ -1,0 +1,62 @@
+# Moodboard Studio
+
+## What This Is
+
+A personal web app for exploring and applying visual/UI aesthetic styles to live website design system components. You describe a mood (via text prompt and/or reference image), an LLM generates a full design theme, and that theme is instantly applied across example page layouts — so you can feel whether a style actually works before committing to it in a real project.
+
+## Core Value
+
+Generate a mood, see it applied across real UI patterns immediately — so you can know if an aesthetic works before you build with it.
+
+## Requirements
+
+### Validated
+
+(None yet — ship to validate)
+
+### Active
+
+- [ ] User can type a text prompt to generate a theme via LLM
+- [ ] User can attach a reference image to inform LLM theme generation
+- [ ] App falls back to preset themes when offline or when LLM is unavailable
+- [ ] User can browse and apply built-in preset themes as starting points
+- [ ] Generated theme covers: color palette, typography, shape & spacing, motion & feel
+- [ ] Theme is applied live to design system components across example page layouts
+- [ ] Example pages include: landing page, admin panel, tables-heavy page, cards-heavy page
+- [ ] User can save generated themes for future reference
+- [ ] User can return to saved themes and see them re-applied to example pages
+- [ ] User can export design tokens (CSS variables) for every saved theme
+- [ ] App is deployed and accessible online (Vercel)
+
+### Out of Scope
+
+- Multi-user support — this is a personal tool, no auth or sharing needed
+- Custom component upload — uses a public free design system library
+- Real-time collaboration — solo use only
+- Mobile-native app — web-only
+
+## Context
+
+- Built for personal use to make aesthetic decisions faster during project ideation
+- The design system library should be comprehensive enough to demonstrate real UI variety (tables, cards, forms, navigation, modals) — candidates include shadcn/ui, Radix + Tailwind, or similar
+- Theme application works by mapping generated token values onto the design system's CSS variable layer
+- LLM integration needs vision capability for image input (Claude or GPT-4o class)
+- Offline fallback: if no LLM available, preset themes keep the app fully usable
+
+## Constraints
+
+- **Deployment**: Vercel — must work as a static/serverless app
+- **Design system**: Must be a public, free, comprehensive component library
+- **LLM**: Must support multimodal input (text + image) for theme generation
+- **Solo user**: No backend database required — local storage or simple file-based persistence is fine
+
+## Key Decisions
+
+| Decision | Rationale | Outcome |
+|----------|-----------|---------|
+| LLM-primary with preset fallback | Best of both worlds — surprising AI output when online, always usable offline | — Pending |
+| Personal tool, no auth | Reduces complexity significantly, not needed for solo use | — Pending |
+| Public design system library (TBD) | Avoids building components from scratch, keeps focus on theming | — Pending |
+
+---
+*Last updated: 2026-03-17 after initialization*
