@@ -30,7 +30,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. A Zod schema derived from the same canonical token list validates any object as a valid theme — invalid color formats, missing fields, and out-of-range values are caught before any CSS injection occurs
   3. A WCAG AA contrast checker function accepts a theme and returns pass/fail for each color pairing, with the contrast ratio value included
   4. A hex-to-HSL-channel converter produces the channel-only format shadcn/ui requires (e.g., `222.2 47.4% 11.2%`) from a standard hex input
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Test infrastructure: Vitest config + failing stubs for schema, WCAG checker, and color converter
+- [ ] 01-02-PLAN.md — ThemeTokens Zod schema + z.infer types + public barrel (TOK-01 through TOK-04)
+- [ ] 01-03-PLAN.md — WCAG AA contrast checker + hex-to-HSL-channel converter (GEN-06)
 
 ### Phase 2: Theming Engine
 **Goal**: Users can apply preset themes and see them immediately reflected across the app's UI — with no LLM and no backend required
@@ -96,7 +101,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Token Schema | 0/TBD | Not started | - |
+| 1. Token Schema | 0/3 | Not started | - |
 | 2. Theming Engine | 0/TBD | Not started | - |
 | 3. Preview Canvases | 0/TBD | Not started | - |
 | 4. LLM Generation | 0/TBD | Not started | - |
