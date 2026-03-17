@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 01-token-schema/01-01-PLAN.md
-last_updated: "2026-03-17T16:03:02.295Z"
+stopped_at: Completed 01-token-schema/01-02-PLAN.md
+last_updated: "2026-03-17T16:06:33.593Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -51,6 +51,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01-token-schema P01 | 2 | 2 tasks | 6 files |
+| Phase 01-token-schema P02 | 2 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,8 @@ Recent decisions affecting current work:
 - [Research]: Tailwind 4 + shadcn/ui compatibility and Style Dictionary v4 stable status should be verified before starting Phase 1.
 - [Phase 01-01]: Initialized npm with ESM module type for vitest.config.ts and future ESM source file compatibility
 - [Phase 01-01]: Test stubs import from src/lib/tokens/{schema,wcag,color} — the exact paths Plans 02/03 must implement
+- [Phase 01-token-schema]: Used z.infer<typeof schema> exclusively — no co-defined TypeScript interfaces to keep in sync
+- [Phase 01-token-schema]: Zod v4 namespace import (import * as z from 'zod') per v4 documentation convention
 
 ### Pending Todos
 
@@ -77,6 +80,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T16:03:02.292Z
-Stopped at: Completed 01-token-schema/01-01-PLAN.md
+Last session: 2026-03-17T16:06:33.590Z
+Stopped at: Completed 01-token-schema/01-02-PLAN.md
 Resume file: None
