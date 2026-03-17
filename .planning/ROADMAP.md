@@ -46,7 +46,14 @@ Plans:
   2. At least 6 curated preset themes are available to browse and apply
   3. When the browser is offline or the LLM API is unavailable, the app remains fully usable using the preset theme library
   4. A saved theme persists across page reloads — refreshing the browser restores the last active theme with no flash of the default style (no FOUC)
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Next.js App Router scaffold + shadcn/ui init (New York/Neutral/CSS vars) + install zustand, culori, jsdom
+- [ ] 02-02-PLAN.md — TDD: CSS variable injector (applyTheme via culori OKLCH, jsdom tests)
+- [ ] 02-03-PLAN.md — TDD: 6 preset ThemeTokens objects + PRESETS registry (schema-validated)
+- [ ] 02-04-PLAN.md — Zustand theme store + ThemeSync component + FOUC prevention script in layout.tsx
+- [ ] 02-05-PLAN.md — Theme browser UI: heading, mode toggle, swatch strip, live shadcn component preview
 
 ### Phase 3: Preview Canvases
 **Goal**: Users can see any theme applied across two realistic example page layouts — making it possible to judge whether an aesthetic actually works in context
@@ -102,7 +109,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
-| 2. Theming Engine | 0/TBD | Not started | - |
+| 2. Theming Engine | 1/5 | In Progress|  |
 | 3. Preview Canvases | 0/TBD | Not started | - |
 | 4. LLM Generation | 0/TBD | Not started | - |
 | 5. Persistence, Export, and UX | 0/TBD | Not started | - |

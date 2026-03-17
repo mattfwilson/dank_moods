@@ -9,8 +9,8 @@
 
 - [ ] **GEN-01**: User can type a text prompt and receive a generated theme from the LLM
 - [ ] **GEN-02**: User can attach a reference image alongside a prompt for the LLM to use as mood context
-- [ ] **GEN-03**: App includes a library of curated preset themes usable as starting points
-- [ ] **GEN-04**: When offline or LLM unavailable, app falls back to preset themes automatically
+- [x] **GEN-03**: App includes a library of curated preset themes usable as starting points
+- [x] **GEN-04**: When offline or LLM unavailable, app falls back to preset themes automatically
 - [ ] **GEN-05**: LLM generates a short narrative explaining the mood and intent of each generated theme
 - [x] **GEN-06**: All generated themes are validated programmatically against WCAG AA accessibility standards (contrast ratios, minimum font sizes, spacing legibility) before being applied
 
@@ -83,8 +83,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | GEN-01 | Phase 4 | Pending |
 | GEN-02 | Phase 4 | Pending |
-| GEN-03 | Phase 2 | Pending |
-| GEN-04 | Phase 2 | Pending |
+| GEN-03 | Phase 2 | Complete |
+| GEN-04 | Phase 2 | Complete |
 | GEN-05 | Phase 4 | Pending |
 | GEN-06 | Phase 1 | Complete |
 | TOK-01 | Phase 1 | Complete |
