@@ -26,6 +26,14 @@ const validColorSet = {
   "chart-3": "#f59e0b",
   "chart-4": "#8b5cf6",
   "chart-5": "#ec4899",
+  "sidebar": "#f1f5f9",
+  "sidebar-foreground": "#0f172a",
+  "sidebar-primary": "#1d4ed8",
+  "sidebar-primary-foreground": "#ffffff",
+  "sidebar-accent": "#e2e8f0",
+  "sidebar-accent-foreground": "#0f172a",
+  "sidebar-border": "#e2e8f0",
+  "sidebar-ring": "#1d4ed8",
 };
 
 const validTheme = {

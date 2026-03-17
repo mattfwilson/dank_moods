@@ -30,6 +30,14 @@ const shadcnColorSetSchema = z.object({
   "chart-3":                 hexColorSchema,
   "chart-4":                 hexColorSchema,
   "chart-5":                 hexColorSchema,
+  "sidebar":                         hexColorSchema,
+  "sidebar-foreground":              hexColorSchema,
+  "sidebar-primary":                 hexColorSchema,
+  "sidebar-primary-foreground":      hexColorSchema,
+  "sidebar-accent":                  hexColorSchema,
+  "sidebar-accent-foreground":       hexColorSchema,
+  "sidebar-border":                  hexColorSchema,
+  "sidebar-ring":                    hexColorSchema,
 });
 
 const typographySchema = z.object({
