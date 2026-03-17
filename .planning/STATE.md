@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-theming-engine-04-PLAN.md
-last_updated: "2026-03-17T17:19:41.884Z"
+stopped_at: Completed 02-theming-engine-05-PLAN.md
+last_updated: "2026-03-17T17:23:47.792Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-theming-engine P02 | 2 | 2 tasks | 3 files |
 | Phase 02-theming-engine P03 | 2min | 2 tasks | 4 files |
 | Phase 02-theming-engine P04 | 2min | 2 tasks | 3 files |
+| Phase 02-theming-engine P05 | 8min | 1 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,9 @@ Recent decisions affecting current work:
 - [Phase 02-theming-engine]: SHARED spread pattern for non-color preset tokens — typography/shape/motion shared across all 6 presets via object spread
 - [Phase 02-theming-engine]: No Zustand persist middleware — manual localStorage.setItem in setPreset only (prevents SSR hydration mismatch)
 - [Phase 02-theming-engine]: FOUC script uses direct hex values (not OKLCH) — simpler inline, runtime injector applies full OKLCH set on hydration
+- [Phase 02-theming-engine]: page.tsx is a Server Component with no use client — ThemeBrowser is the Client Component boundary (correct App Router pattern)
+- [Phase 02-theming-engine]: culori has no TypeScript types shipped in package — added src/types/culori.d.ts ambient declaration to unblock build
+- [Phase 02-theming-engine]: SwatchCard color blocks use inline style hex values from preset.colors.light — not CSS vars — so they display preset colors regardless of which theme is currently active
 
 ### Pending Todos
 
@@ -95,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T17:19:41.881Z
-Stopped at: Completed 02-theming-engine-04-PLAN.md
+Last session: 2026-03-17T17:23:47.788Z
+Stopped at: Completed 02-theming-engine-05-PLAN.md
 Resume file: None
