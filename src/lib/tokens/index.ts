@@ -18,3 +18,15 @@ export type {
   MotionTokens,
   ThemeTokens,
 } from "./schema";
+
+export {
+  checkContrast,
+} from "./wcag";
+
+export type {
+  ContrastPairResult,
+  ModeContrastResults,
+  ContrastCheckResult,
+} from "./wcag";
+
+export { hexToHslChannels } from "./color";
