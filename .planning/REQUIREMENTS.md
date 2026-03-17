@@ -12,14 +12,14 @@
 - [ ] **GEN-03**: App includes a library of curated preset themes usable as starting points
 - [ ] **GEN-04**: When offline or LLM unavailable, app falls back to preset themes automatically
 - [ ] **GEN-05**: LLM generates a short narrative explaining the mood and intent of each generated theme
-- [ ] **GEN-06**: All generated themes are validated programmatically against WCAG AA accessibility standards (contrast ratios, minimum font sizes, spacing legibility) before being applied
+- [x] **GEN-06**: All generated themes are validated programmatically against WCAG AA accessibility standards (contrast ratios, minimum font sizes, spacing legibility) before being applied
 
 ### Token Coverage
 
-- [ ] **TOK-01**: Generated theme includes a full semantic color palette (primary, secondary, accent, neutral, surface, destructive) for both light and dark modes
-- [ ] **TOK-02**: Generated theme includes typography tokens (font family pairing, size scale, font weights)
-- [ ] **TOK-03**: Generated theme includes shape and spacing tokens (border radius scale, component density: compact/default/relaxed)
-- [ ] **TOK-04**: Generated theme includes motion tokens (easing curves, transition duration)
+- [x] **TOK-01**: Generated theme includes a full semantic color palette (primary, secondary, accent, neutral, surface, destructive) for both light and dark modes
+- [x] **TOK-02**: Generated theme includes typography tokens (font family pairing, size scale, font weights)
+- [x] **TOK-03**: Generated theme includes shape and spacing tokens (border radius scale, component density: compact/default/relaxed)
+- [x] **TOK-04**: Generated theme includes motion tokens (easing curves, transition duration)
 
 ### Preview Canvas
 
@@ -86,11 +86,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-03 | Phase 2 | Pending |
 | GEN-04 | Phase 2 | Pending |
 | GEN-05 | Phase 4 | Pending |
-| GEN-06 | Phase 1 | Pending |
-| TOK-01 | Phase 1 | Pending |
-| TOK-02 | Phase 1 | Pending |
-| TOK-03 | Phase 1 | Pending |
-| TOK-04 | Phase 1 | Pending |
+| GEN-06 | Phase 1 | Complete |
+| TOK-01 | Phase 1 | Complete |
+| TOK-02 | Phase 1 | Complete |
+| TOK-03 | Phase 1 | Complete |
+| TOK-04 | Phase 1 | Complete |
 | PREV-01 | Phase 3 | Pending |
 | PREV-02 | Phase 3 | Pending |
 | PREV-03 | Phase 3 | Pending |
