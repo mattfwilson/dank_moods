@@ -49,11 +49,11 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Next.js App Router scaffold + shadcn/ui init (New York/Neutral/CSS vars) + install zustand, culori, jsdom
-- [ ] 02-02-PLAN.md — TDD: CSS variable injector (applyTheme via culori OKLCH, jsdom tests)
-- [ ] 02-03-PLAN.md — TDD: 6 preset ThemeTokens objects + PRESETS registry (schema-validated)
-- [ ] 02-04-PLAN.md — Zustand theme store + ThemeSync component + FOUC prevention script in layout.tsx
-- [ ] 02-05-PLAN.md — Theme browser UI: heading, mode toggle, swatch strip, live shadcn component preview
+- [x] 02-01-PLAN.md — Next.js App Router scaffold + shadcn/ui init (New York/Neutral/CSS vars) + install zustand, culori, jsdom
+- [x] 02-02-PLAN.md — TDD: CSS variable injector (applyTheme via culori OKLCH, jsdom tests)
+- [x] 02-03-PLAN.md — TDD: 6 preset ThemeTokens objects + PRESETS registry (schema-validated)
+- [x] 02-04-PLAN.md — Zustand theme store + ThemeSync component + FOUC prevention script in layout.tsx
+- [x] 02-05-PLAN.md — Theme browser UI: heading, mode toggle, swatch strip, live shadcn component preview
 
 ### Phase 3: Preview Canvases
 **Goal**: Users can see any theme applied across two realistic example page layouts — making it possible to judge whether an aesthetic actually works in context
