@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-theming-engine-03-PLAN.md
-last_updated: "2026-03-17T17:16:04.716Z"
+stopped_at: Completed 02-theming-engine-04-PLAN.md
+last_updated: "2026-03-17T17:19:41.884Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-theming-engine P01 | 4min | 1 tasks | 15 files |
 | Phase 02-theming-engine P02 | 2 | 2 tasks | 3 files |
 | Phase 02-theming-engine P03 | 2min | 2 tasks | 4 files |
+| Phase 02-theming-engine P04 | 2min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,8 @@ Recent decisions affecting current work:
 - [Phase 02-theming-engine]: culori v4 uses oklch() + formatCss() not convertOklch/formatOklch — plan referenced wrong API, auto-fixed to correct v4 API
 - [Phase 02-theming-engine]: Added @/ path alias to vitest.config.ts resolve.alias — required for @/lib/ imports in test files
 - [Phase 02-theming-engine]: SHARED spread pattern for non-color preset tokens — typography/shape/motion shared across all 6 presets via object spread
+- [Phase 02-theming-engine]: No Zustand persist middleware — manual localStorage.setItem in setPreset only (prevents SSR hydration mismatch)
+- [Phase 02-theming-engine]: FOUC script uses direct hex values (not OKLCH) — simpler inline, runtime injector applies full OKLCH set on hydration
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T17:16:04.714Z
-Stopped at: Completed 02-theming-engine-03-PLAN.md
+Last session: 2026-03-17T17:19:41.881Z
+Stopped at: Completed 02-theming-engine-04-PLAN.md
 Resume file: None
