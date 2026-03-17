@@ -109,7 +109,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
-| 2. Theming Engine | 2/5 | In Progress|  |
+| 2. Theming Engine | 3/5 | In Progress|  |
 | 3. Preview Canvases | 0/TBD | Not started | - |
 | 4. LLM Generation | 0/TBD | Not started | - |
 | 5. Persistence, Export, and UX | 0/TBD | Not started | - |
