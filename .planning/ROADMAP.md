@@ -64,7 +64,12 @@ Plans:
   2. An admin panel canvas (sidebar navigation, stats cards, data table) renders using the active theme's CSS variables across all UI elements
   3. Switching themes causes both canvases to re-theme instantly via CSS cascade — no layout flash, no React re-render of canvas content
   4. A toggle switches the canvas preview between light and dark mode, and the correct color set for each mode is applied immediately
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — LandingPageCanvas component: nav bar, hero, feature cards, CTA strip (PREV-01)
+- [ ] 03-02-PLAN.md — shadcn Table install + AdminPanelCanvas component: sidebar, stats cards, data table (PREV-02)
+- [ ] 03-03-PLAN.md — CanvasTabs component + ThemeBrowser wiring: replace ThemePreview, full-width layout (PREV-01, PREV-02, PREV-03)
 
 ### Phase 4: LLM Generation
 **Goal**: Users can describe a mood in text or attach a reference image and receive a fully validated theme applied live to the preview canvases
@@ -110,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
 | 2. Theming Engine | 5/5 | Complete   | 2026-03-17 |
-| 3. Preview Canvases | 0/TBD | Not started | - |
+| 3. Preview Canvases | 0/3 | Not started | - |
 | 4. LLM Generation | 0/TBD | Not started | - |
 | 5. Persistence, Export, and UX | 0/TBD | Not started | - |
 | 6. Deployment | 0/TBD | Not started | - |
