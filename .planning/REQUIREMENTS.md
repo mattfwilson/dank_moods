@@ -25,7 +25,7 @@
 
 - [x] **PREV-01**: Theme is applied live to a landing page canvas (hero section, features, call-to-action, navigation)
 - [x] **PREV-02**: Theme is applied live to an admin panel canvas (sidebar navigation, stats cards, data table)
-- [ ] **PREV-03**: User can toggle the preview canvas between light and dark mode
+- [x] **PREV-03**: User can toggle the preview canvas between light and dark mode
 
 ### Theme Management
 
@@ -93,7 +93,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TOK-04 | Phase 1 | Complete |
 | PREV-01 | Phase 3 | Complete |
 | PREV-02 | Phase 3 | Complete |
-| PREV-03 | Phase 3 | Pending |
+| PREV-03 | Phase 3 | Complete |
 | MGT-01 | Phase 5 | Pending |
 | MGT-02 | Phase 5 | Pending |
 | MGT-03 | Phase 5 | Pending |

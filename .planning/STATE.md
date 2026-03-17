@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 03-preview-canvases-02-PLAN.md
-last_updated: "2026-03-17T19:27:10.909Z"
+stopped_at: "Checkpoint 03-03: awaiting visual verification of CanvasTabs in browser"
+last_updated: "2026-03-17T19:30:46.194Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
   percent: 0
 ---
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-theming-engine P05 | 8min | 1 tasks | 5 files |
 | Phase 03-preview-canvases P01 | 2min | 1 tasks | 1 files |
 | Phase 03-preview-canvases P02 | 2min | 2 tasks | 2 files |
+| Phase 03-preview-canvases P03 | 5min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,8 @@ Recent decisions affecting current work:
 - [Phase 03-preview-canvases]: Canvas components pattern: no use client, no store reads, color via semantic Tailwind classes only, no transition on color-bearing elements
 - [Phase 03-preview-canvases]: AdminPanelCanvas follows same no-use-client / no-store-reads pattern as LandingPageCanvas — theme cascade is purely CSS-driven via sidebar CSS variables
 - [Phase 03-preview-canvases]: Sidebar width expressed as w-60 flex-shrink-0 (Tailwind utility) not inline style={{ width: '240px' }}
+- [Phase 03-preview-canvases]: CanvasTabs uses useState only — no Zustand store reads — tab state is local UI state
+- [Phase 03-preview-canvases]: ThemePreview.tsx deleted entirely — replaced by LandingPageCanvas + AdminPanelCanvas via CanvasTabs
 
 ### Pending Todos
 
@@ -105,6 +108,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T19:27:10.905Z
-Stopped at: Completed 03-preview-canvases-02-PLAN.md
+Last session: 2026-03-17T19:30:46.190Z
+Stopped at: Checkpoint 03-03: awaiting visual verification of CanvasTabs in browser
 Resume file: None
