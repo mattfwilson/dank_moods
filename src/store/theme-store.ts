@@ -24,6 +24,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
   setMode: (mode: "light" | "dark") => {
     const preset = PRESETS[get().activePreset];
     if (preset) applyTheme(preset, mode);
+    localStorage.setItem("activeMode", mode);
     set({ activeMode: mode });
   },
 }));
