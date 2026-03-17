@@ -12,7 +12,7 @@ The project builds from a strict architectural dependency chain: the token schem
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement
+- [x] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement (completed 2026-03-17)
 - [ ] **Phase 2: Theming Engine** - Build the CSS injector, preset theme library, Zustand store, and offline fallback
 - [ ] **Phase 3: Preview Canvases** - Construct the shadcn/ui example page layouts that consume CSS variables
 - [ ] **Phase 4: LLM Generation** - Wire up text + image prompting, the Vercel API route, and streaming generation
@@ -101,7 +101,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Token Schema | 2/3 | In Progress|  |
+| 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
 | 2. Theming Engine | 0/TBD | Not started | - |
 | 3. Preview Canvases | 0/TBD | Not started | - |
 | 4. LLM Generation | 0/TBD | Not started | - |
