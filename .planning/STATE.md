@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 03-preview-canvases-01-PLAN.md
-last_updated: "2026-03-17T19:24:08.142Z"
+stopped_at: Completed 03-preview-canvases-02-PLAN.md
+last_updated: "2026-03-17T19:27:10.909Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-theming-engine P04 | 2min | 2 tasks | 3 files |
 | Phase 02-theming-engine P05 | 8min | 1 tasks | 5 files |
 | Phase 03-preview-canvases P01 | 2min | 1 tasks | 1 files |
+| Phase 03-preview-canvases P02 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,8 @@ Recent decisions affecting current work:
 - [Phase 02-theming-engine]: SwatchCard color blocks use inline style hex values from preset.colors.light — not CSS vars — so they display preset colors regardless of which theme is currently active
 - [Phase 03-preview-canvases]: LandingPageCanvas is a pure server-compatible component (no use client, no hooks, no store reads) — theme cascade is entirely CSS-driven via :root custom properties
 - [Phase 03-preview-canvases]: Canvas components pattern: no use client, no store reads, color via semantic Tailwind classes only, no transition on color-bearing elements
+- [Phase 03-preview-canvases]: AdminPanelCanvas follows same no-use-client / no-store-reads pattern as LandingPageCanvas — theme cascade is purely CSS-driven via sidebar CSS variables
+- [Phase 03-preview-canvases]: Sidebar width expressed as w-60 flex-shrink-0 (Tailwind utility) not inline style={{ width: '240px' }}
 
 ### Pending Todos
 
@@ -102,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T19:24:08.139Z
-Stopped at: Completed 03-preview-canvases-01-PLAN.md
+Last session: 2026-03-17T19:27:10.905Z
+Stopped at: Completed 03-preview-canvases-02-PLAN.md
 Resume file: None
