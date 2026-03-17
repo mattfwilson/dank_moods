@@ -23,4 +23,5 @@ export function applyTheme(
 ): void {
   const colorSet = mode === "dark" ? tokens.colors.dark : tokens.colors.light;
   applyShadcnColorSet(colorSet);
+  document.documentElement.classList.toggle("dark", mode === "dark");
 }
