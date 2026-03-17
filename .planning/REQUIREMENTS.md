@@ -1,0 +1,114 @@
+# Requirements: Moodboard Studio
+
+**Defined:** 2026-03-17
+**Core Value:** Generate a mood, see it applied across real UI patterns immediately — so you can know if an aesthetic works before you build with it.
+
+## v1 Requirements
+
+### Generation
+
+- [ ] **GEN-01**: User can type a text prompt and receive a generated theme from the LLM
+- [ ] **GEN-02**: User can attach a reference image alongside a prompt for the LLM to use as mood context
+- [ ] **GEN-03**: App includes a library of curated preset themes usable as starting points
+- [ ] **GEN-04**: When offline or LLM unavailable, app falls back to preset themes automatically
+- [ ] **GEN-05**: LLM generates a short narrative explaining the mood and intent of each generated theme
+- [ ] **GEN-06**: All generated themes are validated programmatically against WCAG AA accessibility standards (contrast ratios, minimum font sizes, spacing legibility) before being applied
+
+### Token Coverage
+
+- [ ] **TOK-01**: Generated theme includes a full semantic color palette (primary, secondary, accent, neutral, surface, destructive) for both light and dark modes
+- [ ] **TOK-02**: Generated theme includes typography tokens (font family pairing, size scale, font weights)
+- [ ] **TOK-03**: Generated theme includes shape and spacing tokens (border radius scale, component density: compact/default/relaxed)
+- [ ] **TOK-04**: Generated theme includes motion tokens (easing curves, transition duration)
+
+### Preview Canvas
+
+- [ ] **PREV-01**: Theme is applied live to a landing page canvas (hero section, features, call-to-action, navigation)
+- [ ] **PREV-02**: Theme is applied live to an admin panel canvas (sidebar navigation, stats cards, data table)
+- [ ] **PREV-03**: User can toggle the preview canvas between light and dark mode
+
+### Theme Management
+
+- [ ] **MGT-01**: User can save any theme with a name for future reference
+- [ ] **MGT-02**: User can return to a saved theme and see it re-applied to all preview canvases
+- [ ] **MGT-03**: User can browse a prompt history timeline showing past generations and restore any previous theme
+
+### Export
+
+- [ ] **EXP-01**: User can copy a CSS variables block (`:root` with custom properties) for any theme
+- [ ] **EXP-02**: User can export a Tailwind config (`extend` block) for any theme
+- [ ] **EXP-03**: User can export a Style Dictionary JSON file (W3C design token format) for any theme
+
+### UX
+
+- [ ] **UX-01**: User can press a keyboard shortcut (spacebar) to regenerate the current theme
+- [ ] **UX-02**: User can share a theme via URL (token set encoded as a query param — no backend required)
+
+### Deployment
+
+- [ ] **DEP-01**: App is deployed to Vercel and accessible online
+
+## v2 Requirements
+
+### Preview Canvas (Extended)
+
+- **PREV-04**: Theme applied live to a tables-heavy page canvas (filterable/sortable data table, pagination)
+- **PREV-05**: Theme applied live to a cards-heavy page canvas (content card grid)
+
+### UX
+
+- **UX-03**: Side-by-side theme comparison view
+
+### Export
+
+- **EXP-04**: Figma Tokens plugin-compatible JSON export
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| User authentication / accounts | Personal tool — localStorage persistence is sufficient |
+| Real-time collaboration | Solo use only |
+| Custom component upload | Sandboxed renderer is major scope; fixed design system (shadcn/ui) is the surface |
+| Figma plugin | Separate distribution surface; JSON export covers the need |
+| Native mobile app | Web-only |
+| Component-level token overrides | Global token scales only; per-component granularity is indefinitely deferred |
+| WCAG auditing UI | Accessibility is enforced at generation time (GEN-06), not surfaced as an audit tool |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| GEN-01 | — | Pending |
+| GEN-02 | — | Pending |
+| GEN-03 | — | Pending |
+| GEN-04 | — | Pending |
+| GEN-05 | — | Pending |
+| GEN-06 | — | Pending |
+| TOK-01 | — | Pending |
+| TOK-02 | — | Pending |
+| TOK-03 | — | Pending |
+| TOK-04 | — | Pending |
+| PREV-01 | — | Pending |
+| PREV-02 | — | Pending |
+| PREV-03 | — | Pending |
+| MGT-01 | — | Pending |
+| MGT-02 | — | Pending |
+| MGT-03 | — | Pending |
+| EXP-01 | — | Pending |
+| EXP-02 | — | Pending |
+| EXP-03 | — | Pending |
+| UX-01 | — | Pending |
+| UX-02 | — | Pending |
+| DEP-01 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 22 total
+- Mapped to phases: 0 (pending roadmap)
+- Unmapped: 22 ⚠️
+
+---
+*Requirements defined: 2026-03-17*
+*Last updated: 2026-03-17 after initial definition*
