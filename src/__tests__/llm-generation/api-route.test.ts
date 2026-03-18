@@ -135,7 +135,7 @@ describe("POST /api/generate", () => {
 
   it("valid LLM output returns theme and narrative", async () => {
     mockParseFn.mockResolvedValueOnce({
-      output_parsed: { ...VALID_THEME, narrative: "A bold indigo theme." },
+      parsed_output: { ...VALID_THEME, narrative: "A bold indigo theme." },
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -148,10 +148,10 @@ describe("POST /api/generate", () => {
 
   it("retry on first Zod failure, second attempt succeeds", async () => {
     // First attempt: invalid schema output
-    mockParseFn.mockResolvedValueOnce({ output_parsed: { invalid: "not a theme" } });
+    mockParseFn.mockResolvedValueOnce({ parsed_output: { invalid: "not a theme" } });
     // Second attempt: valid
     mockParseFn.mockResolvedValueOnce({
-      output_parsed: { ...VALID_THEME, narrative: "Retry succeeded." },
+      parsed_output: { ...VALID_THEME, narrative: "Retry succeeded." },
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -164,8 +164,8 @@ describe("POST /api/generate", () => {
 
   it("both attempts fail Zod — returns nearest-preset fallback", async () => {
     mockParseFn
-      .mockResolvedValueOnce({ output_parsed: { invalid: "bad" } })
-      .mockResolvedValueOnce({ output_parsed: { invalid: "bad" } });
+      .mockResolvedValueOnce({ parsed_output: { invalid: "bad" } })
+      .mockResolvedValueOnce({ parsed_output: { invalid: "bad" } });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
     const result = await callWithRetryForTest("both fail");
@@ -179,7 +179,7 @@ describe("POST /api/generate", () => {
     let capturedMessages: unknown[] = [];
     mockParseFn.mockImplementationOnce(async (params: { messages: unknown[] }) => {
       capturedMessages = params.messages;
-      return { output_parsed: { ...VALID_THEME, narrative: "With image." } };
+      return { parsed_output: { ...VALID_THEME, narrative: "With image." } };
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -196,7 +196,7 @@ describe("POST /api/generate", () => {
     let capturedMessages: unknown[] = [];
     mockParseFn.mockImplementationOnce(async (params: { messages: unknown[] }) => {
       capturedMessages = params.messages;
-      return { output_parsed: { ...VALID_THEME, narrative: "Text only." } };
+      return { parsed_output: { ...VALID_THEME, narrative: "Text only." } };
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -211,7 +211,7 @@ describe("POST /api/generate", () => {
   it("narrative string from LLM is included in response body", async () => {
     const expectedNarrative = "A calm and professional atmosphere with deep navy tones.";
     mockParseFn.mockResolvedValueOnce({
-      output_parsed: { ...VALID_THEME, narrative: expectedNarrative },
+      parsed_output: { ...VALID_THEME, narrative: expectedNarrative },
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -223,11 +223,11 @@ describe("POST /api/generate", () => {
   it("retry on first WCAG failure, second attempt passes WCAG", async () => {
     // First attempt: low contrast theme (fails WCAG)
     mockParseFn.mockResolvedValueOnce({
-      output_parsed: { ...LOW_CONTRAST_THEME, narrative: "Low contrast." },
+      parsed_output: { ...LOW_CONTRAST_THEME, narrative: "Low contrast." },
     });
     // Second attempt: valid high contrast
     mockParseFn.mockResolvedValueOnce({
-      output_parsed: { ...VALID_THEME, narrative: "Good contrast." },
+      parsed_output: { ...VALID_THEME, narrative: "Good contrast." },
     });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
@@ -240,8 +240,8 @@ describe("POST /api/generate", () => {
 
   it("both attempts fail WCAG — nearest-preset fallback applied", async () => {
     mockParseFn
-      .mockResolvedValueOnce({ output_parsed: { ...LOW_CONTRAST_THEME, narrative: "Low 1." } })
-      .mockResolvedValueOnce({ output_parsed: { ...LOW_CONTRAST_THEME, narrative: "Low 2." } });
+      .mockResolvedValueOnce({ parsed_output: { ...LOW_CONTRAST_THEME, narrative: "Low 1." } })
+      .mockResolvedValueOnce({ parsed_output: { ...LOW_CONTRAST_THEME, narrative: "Low 2." } });
 
     const { callWithRetryForTest } = await import("@/app/api/generate/route");
     const result = await callWithRetryForTest("both wcag fail");

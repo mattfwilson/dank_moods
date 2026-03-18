@@ -47,20 +47,25 @@ async function callClaude(
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: userContent }],
     output_config: {
-      format: zodOutputFormat(generateOutputSchema, "theme"),
+      format: zodOutputFormat(generateOutputSchema),
     },
   });
 
-  return response.output_parsed as GenerateOutput;
+  return response.parsed_output as GenerateOutput;
+}
+
+// hexToHslChannels returns "H S% L%" string — parse hue component
+function parseHue(hslString: string): number {
+  return parseFloat(hslString.split(" ")[0]);
 }
 
 function nearestPresetByHue(primaryHex: string): string {
   try {
-    const { h: targetH } = hexToHslChannels(primaryHex);
+    const targetH = parseHue(hexToHslChannels(primaryHex));
     let nearest = "slate";
     let minDist = Infinity;
     for (const [name, preset] of Object.entries(PRESETS)) {
-      const { h } = hexToHslChannels(preset.colors.light.primary);
+      const h = parseHue(hexToHslChannels(preset.colors.light.primary));
       const dist = Math.min(Math.abs(h - targetH), 360 - Math.abs(h - targetH));
       if (dist < minDist) { minDist = dist; nearest = name; }
     }
