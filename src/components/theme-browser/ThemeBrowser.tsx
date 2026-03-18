@@ -5,9 +5,10 @@ import { PRESETS, PRESET_NAMES } from "@/lib/themes";
 import { Button } from "@/components/ui/button";
 import { SwatchCard } from "./SwatchCard";
 import { CanvasTabs } from "./CanvasTabs";
+import { PromptPanel } from "./PromptPanel";
 
 export function ThemeBrowser() {
-  const { activePreset, activeMode, setPreset, setMode } = useThemeStore();
+  const { activePreset, activeMode, setPreset, setMode, generatedTheme, generatedNarrative, setGeneratedTheme } = useThemeStore();
   const [applyError, setApplyError] = useState(false);
 
   const handlePresetSelect = (name: string) => {
@@ -20,16 +21,18 @@ export function ThemeBrowser() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col px-8 pt-16 pb-16">
-      <div className="flex flex-col items-center w-full">
+    <main className="flex min-h-screen flex-col pt-16 pb-16">
+      <div className="flex flex-col items-center w-full px-8">
         <h1 className="text-[1.75rem] font-semibold leading-[1.1] text-center text-foreground">
           Moodboard Studio
         </h1>
         <p className="text-sm text-muted-foreground text-center mt-2">
-          Pick a preset theme and see it applied instantly.
+          Pick a preset theme or describe a mood to generate one.
         </p>
 
-        <div className="flex gap-2 mt-12">
+        <PromptPanel />
+
+        <div className="flex gap-2 mt-6">
           <Button
             variant={activeMode === "light" ? "default" : "outline"}
             onClick={() => setMode("light")}
@@ -47,6 +50,19 @@ export function ThemeBrowser() {
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 mt-6">
+          {generatedTheme && (
+            <SwatchCard
+              key="generated"
+              name="generated"
+              isActive={activePreset === "generated"}
+              lightColors={{
+                primary: generatedTheme.colors.light.primary,
+                background: generatedTheme.colors.light.background,
+                accent: generatedTheme.colors.light.accent,
+              }}
+              onSelect={() => setGeneratedTheme(generatedTheme, generatedNarrative ?? "")}
+            />
+          )}
           {PRESET_NAMES.map((name) => {
             const preset = PRESETS[name];
             const lightColors = {
