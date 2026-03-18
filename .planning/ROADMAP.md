@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement (completed 2026-03-17)
 - [x] **Phase 2: Theming Engine** - Build the CSS injector, preset theme library, Zustand store, and offline fallback (completed 2026-03-17)
 - [x] **Phase 3: Preview Canvases** - Construct the shadcn/ui example page layouts that consume CSS variables (completed 2026-03-17)
-- [ ] **Phase 4: LLM Generation** - Wire up text + image prompting, the Vercel API route, and streaming generation
+- [x] **Phase 4: LLM Generation** - Wire up text + image prompting, the Vercel API route, and streaming generation (completed 2026-03-18)
 - [ ] **Phase 5: Persistence, Export, and UX** - Add save/restore, history timeline, all export formats, keyboard shortcut, and URL sharing
 - [ ] **Phase 6: Deployment** - Deploy the app to Vercel and verify it is publicly accessible
 
@@ -121,6 +121,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
 | 2. Theming Engine | 5/5 | Complete   | 2026-03-17 |
 | 3. Preview Canvases | 3/3 | Complete   | 2026-03-17 |
-| 4. LLM Generation | 2/3 | In Progress|  |
+| 4. LLM Generation | 3/3 | Complete   | 2026-03-18 |
 | 5. Persistence, Export, and UX | 0/TBD | Not started | - |
 | 6. Deployment | 0/TBD | Not started | - |

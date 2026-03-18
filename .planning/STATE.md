@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 04-llm-generation 04-02-PLAN.md
-last_updated: "2026-03-18T05:25:20.130Z"
+stopped_at: Completed 04-llm-generation 04-03-PLAN.md
+last_updated: "2026-03-18T05:29:04.882Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 14
-  completed_plans: 13
+  completed_plans: 14
   percent: 0
 ---
 
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-preview-canvases P03 | 5min | 2 tasks | 3 files |
 | Phase 04-llm-generation P01 | 2min | 2 tasks | 2 files |
 | Phase 04-llm-generation P02 | 9min | 2 tasks | 5 files |
+| Phase 04-llm-generation P03 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -103,6 +104,8 @@ Recent decisions affecting current work:
 - [Phase 04-llm-generation]: zodOutputFormat(schema) takes 1 arg in SDK 0.79.0 — plan showed 2-arg variant which is wrong
 - [Phase 04-llm-generation]: SDK response field is parsed_output not output_parsed — hexToHslChannels returns HSL string, nearestPresetByHue parses hue from string
 - [Phase 04-llm-generation]: Test isolation: vi.resetAllMocks() required to clear mockResolvedValueOnce queues between tests with cached module imports
+- [Phase 04-llm-generation]: PromptPanel reads generatedNarrative directly from useThemeStore — no prop needed from ThemeBrowser
+- [Phase 04-llm-generation]: Generated swatch onSelect calls setGeneratedTheme to reapply without re-fetching from API
 
 ### Pending Todos
 
@@ -116,6 +119,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T05:25:20.127Z
-Stopped at: Completed 04-llm-generation 04-02-PLAN.md
+Last session: 2026-03-18T05:29:04.878Z
+Stopped at: Completed 04-llm-generation 04-03-PLAN.md
 Resume file: None
