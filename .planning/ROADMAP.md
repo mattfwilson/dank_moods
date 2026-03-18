@@ -81,7 +81,12 @@ Plans:
   3. A short narrative paragraph explaining the mood and intent of the generated theme is displayed alongside each result
   4. If the LLM returns an invalid color value or a structurally invalid token set, the app recovers gracefully (retry once, then fall back to nearest preset) without showing an error state to the user
   5. Theme generation progress is visible while the LLM is responding — the user can see that something is happening before the result appears
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — TDD Wave 0: failing test stubs for API route logic (retry/fallback, multimodal) and store extension (setGeneratedTheme, setMode sentinel)
+- [ ] 04-02-PLAN.md — POST /api/generate route (Claude call, structured output, retry/fallback) + store extension (generatedTheme, generatedNarrative, setMode fix)
+- [ ] 04-03-PLAN.md — PromptPanel component + ThemeBrowser wiring: prompt input, image attachment, narrative display, Generated swatch
 
 ### Phase 5: Persistence, Export, and UX
 **Goal**: Users can save themes, revisit any past generation, export tokens in three formats, and share a theme via URL — all without a backend
@@ -116,6 +121,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Token Schema | 3/3 | Complete   | 2026-03-17 |
 | 2. Theming Engine | 5/5 | Complete   | 2026-03-17 |
 | 3. Preview Canvases | 3/3 | Complete   | 2026-03-17 |
-| 4. LLM Generation | 0/TBD | Not started | - |
+| 4. LLM Generation | 0/3 | Not started | - |
 | 5. Persistence, Export, and UX | 0/TBD | Not started | - |
 | 6. Deployment | 0/TBD | Not started | - |
