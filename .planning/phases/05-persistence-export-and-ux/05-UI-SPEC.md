@@ -1,7 +1,8 @@
 ---
 phase: 5
 slug: persistence-export-and-ux
-status: draft
+status: approved
+reviewed_at: 2026-03-20T00:00:00Z
 shadcn_initialized: true
 preset: new-york / neutral / css-variables
 created: 2026-03-20
