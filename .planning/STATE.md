@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-20T19:32:21.776Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-20T19:32:55.859Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
@@ -65,6 +65,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-llm-generation P02 | 9min | 2 tasks | 5 files |
 | Phase 04-llm-generation P03 | 8min | 2 tasks | 3 files |
 | Phase 05 P01 | 2min | 2 tasks | 9 files |
+| Phase 05-persistence-export-and-ux P02 | 3min | 1 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Style Dictionary output uses W3C DTCG format with $type/$value properties across all token categories
 - [Phase 05]: fontFamily values split on comma into string arrays for DTCG fontFamily type compliance
 - [Phase 05]: Clipboard utility uses async navigator.clipboard API with execCommand fallback for older browsers
+- [Phase 05-persistence-export-and-ux]: Manual localStorage persistence (no Zustand persist middleware) to match existing pattern and avoid SSR hydration issues
+- [Phase 05-persistence-export-and-ux]: History prepend order (newest first) with slice(0,50) cap for simple FIFO eviction
+- [Phase 05-persistence-export-and-ux]: useRef for callback in spacebar hook to avoid re-registering listener on callback identity change
 
 ### Pending Todos
 
@@ -123,6 +127,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T19:32:21.773Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-20T19:32:55.857Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

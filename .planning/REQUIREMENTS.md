@@ -29,9 +29,9 @@
 
 ### Theme Management
 
-- [ ] **MGT-01**: User can save any theme with a name for future reference
-- [ ] **MGT-02**: User can return to a saved theme and see it re-applied to all preview canvases
-- [ ] **MGT-03**: User can browse a prompt history timeline showing past generations and restore any previous theme
+- [x] **MGT-01**: User can save any theme with a name for future reference
+- [x] **MGT-02**: User can return to a saved theme and see it re-applied to all preview canvases
+- [x] **MGT-03**: User can browse a prompt history timeline showing past generations and restore any previous theme
 
 ### Export
 
@@ -41,8 +41,8 @@
 
 ### UX
 
-- [ ] **UX-01**: User can press a keyboard shortcut (spacebar) to regenerate the current theme
-- [ ] **UX-02**: User can share a theme via URL (token set encoded as a query param — no backend required)
+- [x] **UX-01**: User can press a keyboard shortcut (spacebar) to regenerate the current theme
+- [x] **UX-02**: User can share a theme via URL (token set encoded as a query param — no backend required)
 
 ### Deployment
 
@@ -94,14 +94,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PREV-01 | Phase 3 | Complete |
 | PREV-02 | Phase 3 | Complete |
 | PREV-03 | Phase 3 | Complete |
-| MGT-01 | Phase 5 | Pending |
-| MGT-02 | Phase 5 | Pending |
-| MGT-03 | Phase 5 | Pending |
+| MGT-01 | Phase 5 | Complete |
+| MGT-02 | Phase 5 | Complete |
+| MGT-03 | Phase 5 | Complete |
 | EXP-01 | Phase 5 | Complete |
 | EXP-02 | Phase 5 | Complete |
 | EXP-03 | Phase 5 | Complete |
-| UX-01 | Phase 5 | Pending |
-| UX-02 | Phase 5 | Pending |
+| UX-01 | Phase 5 | Complete |
+| UX-02 | Phase 5 | Complete |
 | DEP-01 | Phase 6 | Pending |
 
 **Coverage:**
