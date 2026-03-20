@@ -32,7 +32,7 @@ Declared values (must be multiples of 4):
 | Token | Value | Usage |
 |-------|-------|-------|
 | xs | 4px | Icon gaps, inline padding within swatch cards |
-| sm | 8px | Compact element spacing, gap between export action buttons |
+| sm | 8px | Compact element spacing, gap between export action buttons, gap between history entries |
 | md | 16px | Default element spacing, card internal padding, section padding-x |
 | lg | 24px | Section vertical padding, gap between Saved Themes and History sections |
 | xl | 32px | Gap between major layout sections (CanvasTabs to Saved Themes panel) |
@@ -48,12 +48,13 @@ Exceptions: none
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 16px (text-base) | 400 (font-normal) | 1.5 |
-| Label | 14px (text-sm) | 500 (font-medium) | 1.4 |
+| Label | 14px (text-sm) | 400 (font-normal) | 1.4 |
 | Heading | 20px (text-xl) | 600 (font-semibold) | 1.2 |
 | Caption | 12px (text-xs) | 400 (font-normal) | 1.4 |
 
 Notes:
-- Section headings ("Saved Themes", "History") use Label role at 14px/500 — these are minor headings within the page, not page-level headings.
+- Two weights only: 400 (font-normal) for Body, Label, and Caption; 600 (font-semibold) for Heading.
+- Section headings ("Saved Themes", "History") use Label role at 14px/400 — these are minor headings within the page, not page-level headings. Differentiated from body text by size and muted color, not weight.
 - The main "Moodboard Studio" heading (28px) already exists and is not affected by this phase.
 - Export format labels ("CSS", "Tailwind", "JSON") use Caption role at 12px/400.
 - Timestamp text on history entries uses Caption role at 12px/400.
@@ -180,16 +181,16 @@ ThemeBrowser layout (vertical stack):
 
 ### Saved Themes Section
 
-- Section heading: "Saved Themes" at 14px/500 (Label role), text-muted-foreground.
+- Section heading: "Saved Themes" at 14px/400 (Label role), text-muted-foreground.
 - Cards laid out in a horizontal wrapping flex container (`flex flex-wrap gap-4`).
 - Each card: same 120px width as SwatchCard, with 3-color blocks + name + "..." export trigger button.
-- Delete action: within the ExportPopover (not a separate button on card face). Destructive variant button.
+- Delete action: within the ExportPopover (not a separate button on card face). Destructive variant button labeled "Delete theme".
 - Empty state: shown when no saved themes exist (see Copywriting Contract below).
 
 ### History Section
 
-- Section heading: "History" at 14px/500 (Label role), text-muted-foreground.
-- Horizontal scrollable container (`flex gap-3 overflow-x-auto`), no wrapping.
+- Section heading: "History" at 14px/400 (Label role), text-muted-foreground.
+- Horizontal scrollable container (`flex gap-2 overflow-x-auto`), no wrapping.
 - Each entry: compact card at 80px width, 3-color blocks (smaller, 4px height each) + timestamp below.
 - Timestamp uses Caption role (12px, text-muted-foreground).
 - Empty state: shown when no history exists (see Copywriting Contract below).
@@ -201,15 +202,15 @@ ThemeBrowser layout (vertical stack):
 | Element | Copy |
 |---------|------|
 | Primary CTA | "Save theme" |
-| Save confirm button | Checkmark icon (no text) with tooltip "Save" |
+| Save confirm button | Checkmark icon (no text) with tooltip "Confirm name" |
 | Save input placeholder | "Theme name" |
 | Empty state heading (Saved Themes) | "No saved themes" |
 | Empty state body (Saved Themes) | "Generate a theme and save it to build your collection." |
 | Empty state heading (History) | "No history yet" |
 | Empty state body (History) | "Generated themes will appear here automatically." |
 | Error: save name empty | "Enter a name to save this theme." |
-| Error: clipboard failed | "Could not copy to clipboard." |
-| Destructive: delete theme | Delete button label: "Delete" (destructive variant inside popover). No modal confirmation -- single click deletes. |
+| Error: clipboard failed | "Could not copy to clipboard. Try downloading the file instead." Fallback behavior: if clipboard API is unavailable or fails, the popover displays a pre-selected `<textarea>` containing the export content so the user can manually copy it. |
+| Destructive: delete theme | Delete button label: "Delete theme" (destructive variant inside popover). No modal confirmation -- single click deletes. |
 | Export copy feedback | Checkmark icon replaces clipboard icon for 1.5s (no text toast). |
 | Share copy feedback | Checkmark icon replaces link icon for 1.5s (no text toast). |
 | Spacebar hint | Not displayed in UI (discoverable shortcut, not advertised). |
@@ -237,7 +238,7 @@ No third-party registries declared.
 - ExportPopover must trap focus when open and close on Escape (handled by Radix Popover).
 - Saved theme cards and history entries are keyboard-navigable (focusable with Enter/Space to activate).
 - Spacebar shortcut must not conflict with screen reader browse mode -- listener only fires when an interactive element is not focused.
-- Clipboard operations use `navigator.clipboard.writeText()` with fallback behavior (error state shown if clipboard API unavailable).
+- Clipboard operations use `navigator.clipboard.writeText()` with textarea fallback when clipboard API is unavailable or fails.
 
 ---
 
