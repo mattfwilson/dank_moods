@@ -35,9 +35,9 @@
 
 ### Export
 
-- [ ] **EXP-01**: User can copy a CSS variables block (`:root` with custom properties) for any theme
-- [ ] **EXP-02**: User can export a Tailwind config (`extend` block) for any theme
-- [ ] **EXP-03**: User can export a Style Dictionary JSON file (W3C design token format) for any theme
+- [x] **EXP-01**: User can copy a CSS variables block (`:root` with custom properties) for any theme
+- [x] **EXP-02**: User can export a Tailwind config (`extend` block) for any theme
+- [x] **EXP-03**: User can export a Style Dictionary JSON file (W3C design token format) for any theme
 
 ### UX
 
@@ -97,9 +97,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MGT-01 | Phase 5 | Pending |
 | MGT-02 | Phase 5 | Pending |
 | MGT-03 | Phase 5 | Pending |
-| EXP-01 | Phase 5 | Pending |
-| EXP-02 | Phase 5 | Pending |
-| EXP-03 | Phase 5 | Pending |
+| EXP-01 | Phase 5 | Complete |
+| EXP-02 | Phase 5 | Complete |
+| EXP-03 | Phase 5 | Complete |
 | UX-01 | Phase 5 | Pending |
 | UX-02 | Phase 5 | Pending |
 | DEP-01 | Phase 6 | Pending |
