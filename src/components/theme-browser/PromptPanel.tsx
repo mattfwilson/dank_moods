@@ -27,7 +27,7 @@ export function PromptPanel() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  const { setGeneratedTheme, generatedNarrative } = useThemeStore();
+  const { setGeneratedTheme, setLastPrompt, generatedNarrative } = useThemeStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleFileSelect(file: File) {
@@ -61,6 +61,7 @@ export function PromptPanel() {
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setGeneratedTheme(data.theme, data.narrative ?? "");
+      setLastPrompt(prompt.trim());
     } catch {
       setApiError("Generation unavailable — check your connection or API key");
     } finally {

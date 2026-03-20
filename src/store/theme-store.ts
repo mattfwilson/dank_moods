@@ -33,6 +33,8 @@ interface ThemeStore {
   saveTheme: (name: string) => void;
   deleteTheme: (id: string) => void;
   restoreSavedTheme: (id: string) => void;
+  lastPrompt: string;
+  setLastPrompt: (prompt: string) => void;
   addToHistory: (tokens: ThemeTokens, narrative: string | null) => void;
   restoreFromHistory: (id: string) => void;
   loadPersistedData: () => void;
@@ -61,6 +63,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
   generatedNarrative: null,
   savedThemes: [],
   history: [],
+  lastPrompt: "",
   setPreset: (name: string) => {
     const preset = PRESETS[name];
     if (!preset) return;
@@ -78,6 +81,9 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
     }
     localStorage.setItem("activeMode", mode);
     set({ activeMode: mode });
+  },
+  setLastPrompt: (prompt: string) => {
+    set({ lastPrompt: prompt });
   },
   setGeneratedTheme: (tokens: ThemeTokens, narrative: string) => {
     applyTheme(tokens, get().activeMode);

@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useThemeStore } from "@/store/theme-store";
+import { useSpacebarShortcut } from "@/hooks/use-spacebar-shortcut";
 import { PRESETS, PRESET_NAMES } from "@/lib/themes";
 import { Button } from "@/components/ui/button";
 import { SwatchCard } from "./SwatchCard";
@@ -8,8 +9,28 @@ import { CanvasTabs } from "./CanvasTabs";
 import { PromptPanel } from "./PromptPanel";
 
 export function ThemeBrowser() {
-  const { activePreset, activeMode, setPreset, setMode, generatedTheme, generatedNarrative, setGeneratedTheme } = useThemeStore();
+  const { activePreset, activeMode, setPreset, setMode, generatedTheme, generatedNarrative, setGeneratedTheme, lastPrompt } = useThemeStore();
   const [applyError, setApplyError] = useState(false);
+
+  const enabled = !!(lastPrompt || generatedTheme);
+
+  const handleSpacebarGenerate = useCallback(async () => {
+    const { lastPrompt: currentPrompt, setGeneratedTheme: setTheme } = useThemeStore.getState();
+    if (!currentPrompt) return;
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: currentPrompt }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.error) return;
+      setTheme(data.theme, data.narrative ?? "");
+    } catch { /* silent fail */ }
+  }, []);
+
+  useSpacebarShortcut(handleSpacebarGenerate, enabled);
 
   const handlePresetSelect = (name: string) => {
     try {
