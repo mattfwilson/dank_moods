@@ -88,6 +88,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
   setGeneratedTheme: (tokens: ThemeTokens, narrative: string) => {
     applyTheme(tokens, get().activeMode);
     set({ generatedTheme: tokens, generatedNarrative: narrative, activePreset: "generated" });
+    get().addToHistory(tokens, narrative);
   },
   saveTheme: (name: string) => {
     const { generatedTheme, generatedNarrative, savedThemes } = get();

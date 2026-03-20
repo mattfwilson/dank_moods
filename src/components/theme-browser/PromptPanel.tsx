@@ -4,6 +4,7 @@ import { useThemeStore } from "@/store/theme-store";
 import { Loader2, ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { SaveThemeButton } from "./SaveThemeButton";
 
 function readFileAsBase64(file: File): Promise<{ data: string; mediaType: string }> {
   return new Promise((resolve, reject) => {
@@ -185,6 +186,8 @@ export function PromptPanel() {
           <p className="text-base text-muted-foreground leading-relaxed">{generatedNarrative}</p>
         </section>
       )}
+
+      <SaveThemeButton />
 
       {apiError && (
         <p role="alert" className="mt-2 text-sm text-destructive">
