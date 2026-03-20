@@ -99,7 +99,13 @@ Plans:
   4. A user can download a Tailwind config `extend` block and a Style Dictionary JSON file for any theme
   5. Pressing the spacebar regenerates the current theme without clicking any button
   6. A shareable URL encodes the active theme's token set as a query parameter — opening the URL in a new tab restores the exact theme
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — TDD: Export formatters (CSS variables, Tailwind config, Style Dictionary JSON) + download/clipboard utilities (EXP-01, EXP-02, EXP-03)
+- [ ] 05-02-PLAN.md — TDD: Store extensions (save/delete/restore/history) + spacebar hook + URL encode/decode (MGT-01, MGT-02, MGT-03, UX-01, UX-02)
+- [ ] 05-03-PLAN.md — UI: SaveThemeButton, ExportPopover, SavedThemesPanel, HistoryPanel + wire into ThemeBrowser (MGT-01, MGT-02, MGT-03, EXP-01, EXP-02, EXP-03)
+- [ ] 05-04-PLAN.md — ThemeUrlLoader + spacebar wiring + human verification of full phase (UX-01, UX-02)
 
 ### Phase 6: Deployment
 **Goal**: The app is live on Vercel and accessible to the user from any browser, with all features working in the production environment
@@ -122,5 +128,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Theming Engine | 5/5 | Complete   | 2026-03-17 |
 | 3. Preview Canvases | 3/3 | Complete   | 2026-03-17 |
 | 4. LLM Generation | 3/3 | Complete   | 2026-03-18 |
-| 5. Persistence, Export, and UX | 0/TBD | Not started | - |
+| 5. Persistence, Export, and UX | 0/4 | Not started | - |
 | 6. Deployment | 0/TBD | Not started | - |
