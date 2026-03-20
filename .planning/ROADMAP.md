@@ -128,5 +128,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Theming Engine | 5/5 | Complete   | 2026-03-17 |
 | 3. Preview Canvases | 3/3 | Complete   | 2026-03-17 |
 | 4. LLM Generation | 3/3 | Complete   | 2026-03-18 |
-| 5. Persistence, Export, and UX | 2/4 | In Progress|  |
+| 5. Persistence, Export, and UX | 3/4 | In Progress|  |
 | 6. Deployment | 0/TBD | Not started | - |

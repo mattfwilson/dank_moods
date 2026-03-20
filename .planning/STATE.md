@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-20T19:32:55.859Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-03-20T19:37:41.663Z"
 last_activity: 2026-03-17 — Roadmap created, all 22 v1 requirements mapped across 6 phases
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
   percent: 0
 ---
 
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-llm-generation P03 | 8min | 2 tasks | 3 files |
 | Phase 05 P01 | 2min | 2 tasks | 9 files |
 | Phase 05-persistence-export-and-ux P02 | 3min | 1 tasks | 7 files |
+| Phase 05-persistence-export-and-ux P03 | 3min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,8 @@ Recent decisions affecting current work:
 - [Phase 05-persistence-export-and-ux]: Manual localStorage persistence (no Zustand persist middleware) to match existing pattern and avoid SSR hydration issues
 - [Phase 05-persistence-export-and-ux]: History prepend order (newest first) with slice(0,50) cap for simple FIFO eviction
 - [Phase 05-persistence-export-and-ux]: useRef for callback in spacebar hook to avoid re-registering listener on callback identity change
+- [Phase 05-persistence-export-and-ux]: TooltipProvider added via client Providers wrapper component to avoid use-client in server layout
+- [Phase 05-persistence-export-and-ux]: setGeneratedTheme auto-calls addToHistory so every LLM generation appears in history without component-level wiring
 
 ### Pending Todos
 
@@ -127,6 +130,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T19:32:55.857Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-03-20T19:37:41.660Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
