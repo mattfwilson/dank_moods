@@ -1,9 +1,8 @@
 "use client";
 import { useState, useRef } from "react";
 import { useThemeStore } from "@/store/theme-store";
-import { Loader2, ImagePlus, X } from "lucide-react";
+import { Loader2, ImagePlus, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { SaveThemeButton } from "./SaveThemeButton";
 
 function readFileAsBase64(file: File): Promise<{ data: string; mediaType: string }> {
@@ -42,7 +41,7 @@ export function PromptPanel() {
   }
 
   const handleGenerate = async () => {
-    if (!prompt.trim() || isGenerating) return;
+    if ((!prompt.trim() && !attachedFile) || isGenerating) return;
     setIsGenerating(true);
     setApiError(null);
     try {
@@ -85,12 +84,14 @@ export function PromptPanel() {
 
   return (
     <div className="w-full mb-8">
-      <div className="flex gap-3 items-start">
-        <Textarea
+      {/* Textarea with generate button inside */}
+      <div className="relative">
+        <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="Describe a mood, aesthetic, or feeling..."
-          className="flex-1 min-h-[44px] resize-none"
+          rows={2}
+          className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring pb-[60px]"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
@@ -99,20 +100,15 @@ export function PromptPanel() {
           }}
         />
         <Button
-          variant="default"
-          size="default"
           onClick={handleGenerate}
-          disabled={isGenerating || !prompt.trim()}
+          disabled={isGenerating || (!prompt.trim() && !attachedFile)}
           aria-label={isGenerating ? "Generating theme" : "Generate theme"}
+          className="absolute right-3 bottom-3"
         >
-          {isGenerating ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              Generating
-            </>
-          ) : (
-            "Generate"
-          )}
+          {isGenerating
+            ? <><Loader2 className="h-4 w-4 animate-spin" />Generating</>
+            : <><Sparkles className="h-4 w-4" />Generate</>
+          }
         </Button>
       </div>
 
@@ -120,8 +116,8 @@ export function PromptPanel() {
         <div
           role="button"
           tabIndex={0}
-          className={`mt-3 flex items-center justify-center h-12 rounded-md border border-dashed cursor-pointer ${
-            isDragOver ? "border-primary bg-muted/80" : "border-input bg-muted"
+          className={`mt-3 flex items-center justify-center h-12 rounded-md border-2 border-dashed cursor-pointer transition-colors ${
+            isDragOver ? "border-primary bg-primary/5" : "border-muted-foreground/40 bg-muted hover:border-muted-foreground/70"
           }`}
           onClick={() => fileInputRef.current?.click()}
           onKeyDown={(e) => {
@@ -185,10 +181,11 @@ export function PromptPanel() {
         >
           <p className="text-sm font-semibold text-foreground mb-1">Theme Narrative</p>
           <p className="text-base text-muted-foreground leading-relaxed">{generatedNarrative}</p>
+          <div className="flex justify-end mt-2">
+            <SaveThemeButton />
+          </div>
         </section>
       )}
-
-      <SaveThemeButton />
 
       {apiError && (
         <p role="alert" className="mt-2 text-sm text-destructive">
