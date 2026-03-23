@@ -21,11 +21,21 @@ Typography: fontFamilySans and fontFamilyMono should be CSS font-family strings 
 Shape: density must be one of "compact", "default", or "relaxed".
 Motion: durationFast/durationBase/durationSlow as CSS time values (e.g., "150ms"). easingDefault/easingEnter/easingExit as CSS easing strings.`;
 
+// claude-sonnet-4-6 pricing: $3/M input, $15/M output
+const COST_PER_INPUT_TOKEN = 3 / 1_000_000;
+const COST_PER_OUTPUT_TOKEN = 15 / 1_000_000;
+
+interface CallResult {
+  output: GenerateOutput;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 async function callClaude(
   promptText: string,
   base64Image?: string,
   mediaType?: string
-): Promise<GenerateOutput> {
+): Promise<CallResult> {
   const userContent: Anthropic.MessageParam["content"] = [];
 
   if (base64Image && mediaType) {
@@ -51,7 +61,12 @@ async function callClaude(
     },
   });
 
-  return response.parsed_output as GenerateOutput;
+  console.log("[generate] usage:", response.usage);
+  return {
+    output: response.parsed_output as GenerateOutput,
+    inputTokens: response.usage?.input_tokens ?? 0,
+    outputTokens: response.usage?.output_tokens ?? 0,
+  };
 }
 
 // hexToHslChannels returns "H S% L%" string — parse hue component
@@ -77,9 +92,13 @@ function nearestPresetByHue(primaryHex: string): string {
 
 async function callWithRetry(prompt: string, base64Image?: string, mediaType?: string) {
   let lastPrimary: string | undefined;
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const output = await callClaude(prompt, base64Image, mediaType);
+      const { output, inputTokens, outputTokens } = await callClaude(prompt, base64Image, mediaType);
+      totalInputTokens += inputTokens;
+      totalOutputTokens += outputTokens;
       const parsed = themeTokensSchema.safeParse(output);
       if (!parsed.success) {
         lastPrimary = undefined;
@@ -88,13 +107,19 @@ async function callWithRetry(prompt: string, base64Image?: string, mediaType?: s
       lastPrimary = parsed.data.colors.light.primary;
       const contrast = checkContrast(parsed.data);
       if (!contrast.passed) continue;
-      return { theme: parsed.data, narrative: output.narrative };
+      const costUsd = totalInputTokens * COST_PER_INPUT_TOKEN + totalOutputTokens * COST_PER_OUTPUT_TOKEN;
+      console.log("[generate] costUsd:", costUsd, "tokens:", totalInputTokens, totalOutputTokens);
+      return { theme: parsed.data, narrative: output.narrative, costUsd };
     } catch {
       if (attempt === 1) break;
     }
   }
   const fallbackName = nearestPresetByHue(lastPrimary ?? "#6366f1");
-  return { theme: PRESETS[fallbackName], narrative: null, fallback: true };
+  const costUsd = totalInputTokens > 0
+    ? totalInputTokens * COST_PER_INPUT_TOKEN + totalOutputTokens * COST_PER_OUTPUT_TOKEN
+    : null;
+  console.log("[generate] fallback costUsd:", costUsd, "tokens:", totalInputTokens, totalOutputTokens);
+  return { theme: PRESETS[fallbackName], narrative: null, fallback: true, costUsd };
 }
 
 // Exported for testing purposes only

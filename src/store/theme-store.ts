@@ -17,6 +17,7 @@ export interface HistoryEntry {
   id: string;
   tokens: ThemeTokens;
   narrative: string | null;
+  costUsd: number | null;
   createdAt: number;
 }
 
@@ -25,17 +26,18 @@ interface ThemeStore {
   activeMode: "light" | "dark";
   generatedTheme: ThemeTokens | null;
   generatedNarrative: string | null;
+  generatedCost: number | null;
   savedThemes: SavedTheme[];
   history: HistoryEntry[];
   setPreset: (name: string) => void;
   setMode: (mode: "light" | "dark") => void;
-  setGeneratedTheme: (tokens: ThemeTokens, narrative: string) => void;
+  setGeneratedTheme: (tokens: ThemeTokens, narrative: string, costUsd?: number | null) => void;
   saveTheme: (name: string) => void;
   deleteTheme: (id: string) => void;
   restoreSavedTheme: (id: string) => void;
   lastPrompt: string;
   setLastPrompt: (prompt: string) => void;
-  addToHistory: (tokens: ThemeTokens, narrative: string | null) => void;
+  addToHistory: (tokens: ThemeTokens, narrative: string | null, costUsd?: number | null) => void;
   restoreFromHistory: (id: string) => void;
   loadPersistedData: () => void;
 }
@@ -61,6 +63,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
   activeMode: "dark",
   generatedTheme: null,
   generatedNarrative: null,
+  generatedCost: null,
   savedThemes: [],
   history: [],
   lastPrompt: "",
@@ -85,10 +88,10 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
   setLastPrompt: (prompt: string) => {
     set({ lastPrompt: prompt });
   },
-  setGeneratedTheme: (tokens: ThemeTokens, narrative: string) => {
+  setGeneratedTheme: (tokens: ThemeTokens, narrative: string, costUsd?: number | null) => {
     applyTheme(tokens, get().activeMode);
-    set({ generatedTheme: tokens, generatedNarrative: narrative, activePreset: "generated" });
-    get().addToHistory(tokens, narrative);
+    set({ generatedTheme: tokens, generatedNarrative: narrative, generatedCost: costUsd ?? null, activePreset: "generated" });
+    get().addToHistory(tokens, narrative, costUsd);
   },
   saveTheme: (name: string) => {
     const { generatedTheme, generatedNarrative, savedThemes } = get();
@@ -117,13 +120,15 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
       activePreset: "saved:" + id,
       generatedTheme: entry.tokens,
       generatedNarrative: entry.narrative,
+      generatedCost: null,
     });
   },
-  addToHistory: (tokens: ThemeTokens, narrative: string | null) => {
+  addToHistory: (tokens: ThemeTokens, narrative: string | null, costUsd?: number | null) => {
     const entry: HistoryEntry = {
       id: crypto.randomUUID(),
       tokens,
       narrative,
+      costUsd: costUsd ?? null,
       createdAt: Date.now(),
     };
     const updated = [entry, ...get().history].slice(0, 50);
@@ -138,6 +143,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => ({
       activePreset: "history:" + id,
       generatedTheme: entry.tokens,
       generatedNarrative: entry.narrative,
+      generatedCost: null,
     });
   },
   loadPersistedData: () => {

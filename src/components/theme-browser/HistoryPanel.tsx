@@ -66,6 +66,11 @@ export function HistoryPanel() {
                     <p className="text-xs text-muted-foreground text-center">
                       {relativeTime(entry.createdAt)}
                     </p>
+                    {entry.costUsd != null && (
+                      <p className="text-xs text-muted-foreground text-center">
+                        ${entry.costUsd.toFixed(4)}
+                      </p>
+                    )}
                   </div>
                 </button>
                 <div className="absolute top-0 right-0">

@@ -12,7 +12,7 @@ import { HistoryPanel } from "./HistoryPanel";
 import { ExportPopover } from "./ExportPopover";
 
 export function ThemeBrowser() {
-  const { activePreset, activeMode, setPreset, setMode, generatedTheme, generatedNarrative, setGeneratedTheme, lastPrompt, loadPersistedData } = useThemeStore();
+  const { activePreset, activeMode, setPreset, setMode, generatedTheme, generatedNarrative, generatedCost, setGeneratedTheme, lastPrompt, loadPersistedData } = useThemeStore();
   const [applyError, setApplyError] = useState(false);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function ThemeBrowser() {
       if (!res.ok) return;
       const data = await res.json();
       if (data.error) return;
-      setTheme(data.theme, data.narrative ?? "");
+      setTheme(data.theme, data.narrative ?? "", data.costUsd ?? null);
     } catch { /* silent fail */ }
   }, []);
 
@@ -79,21 +79,26 @@ export function ThemeBrowser() {
 
         <div className="flex flex-wrap justify-center gap-4 mt-6">
           {generatedTheme && (
-            <div className="relative">
-              <SwatchCard
-                key="generated"
-                name="generated"
-                isActive={activePreset === "generated"}
-                lightColors={{
-                  primary: generatedTheme.colors.light.primary,
-                  background: generatedTheme.colors.light.background,
-                  accent: generatedTheme.colors.light.accent,
-                }}
-                onSelect={() => setGeneratedTheme(generatedTheme, generatedNarrative ?? "")}
-              />
-              <div className="absolute top-0.5 right-0.5">
-                <ExportPopover tokens={generatedTheme} mode={activeMode} showShare={true} />
+            <div className="flex flex-col items-center gap-1">
+              <div className="relative">
+                <SwatchCard
+                  key="generated"
+                  name="generated"
+                  isActive={activePreset === "generated"}
+                  lightColors={{
+                    primary: generatedTheme.colors.light.primary,
+                    background: generatedTheme.colors.light.background,
+                    accent: generatedTheme.colors.light.accent,
+                  }}
+                  onSelect={() => setGeneratedTheme(generatedTheme, generatedNarrative ?? "")}
+                />
+                <div className="absolute top-0.5 right-0.5">
+                  <ExportPopover tokens={generatedTheme} mode={activeMode} showShare={true} />
+                </div>
               </div>
+              {generatedCost != null && (
+                <p className="text-xs text-muted-foreground">${generatedCost.toFixed(4)}</p>
+              )}
             </div>
           )}
           {PRESET_NAMES.map((name) => {

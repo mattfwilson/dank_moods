@@ -14,8 +14,8 @@ export function CanvasTabs() {
           onClick={() => setActiveTab("landing")}
           className={
             activeTab === "landing"
-              ? "px-4 py-2 text-sm font-medium border-b-2 border-primary text-foreground"
-              : "px-4 py-2 text-sm font-medium text-muted-foreground"
+              ? "px-4 py-2 text-sm font-medium border-b-2 border-primary text-foreground cursor-pointer"
+              : "px-4 py-2 text-sm font-medium text-muted-foreground cursor-pointer"
           }
         >
           Landing Page
@@ -24,8 +24,8 @@ export function CanvasTabs() {
           onClick={() => setActiveTab("admin")}
           className={
             activeTab === "admin"
-              ? "px-4 py-2 text-sm font-medium border-b-2 border-primary text-foreground"
-              : "px-4 py-2 text-sm font-medium text-muted-foreground"
+              ? "px-4 py-2 text-sm font-medium border-b-2 border-primary text-foreground cursor-pointer"
+              : "px-4 py-2 text-sm font-medium text-muted-foreground cursor-pointer"
           }
         >
           Admin Panel

@@ -60,8 +60,9 @@ export function PromptPanel() {
       });
       if (!res.ok) throw new Error("API error");
       const data = await res.json();
+      console.log("[generate] client data:", data);
       if (data.error) throw new Error(data.error);
-      setGeneratedTheme(data.theme, data.narrative ?? "");
+      setGeneratedTheme(data.theme, data.narrative ?? "", data.costUsd ?? null);
       setLastPrompt(prompt.trim());
     } catch {
       setApiError("Generation unavailable — check your connection or API key");
