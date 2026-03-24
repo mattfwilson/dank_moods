@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -17,7 +19,21 @@ const SYSTEM_PROMPT = `You are a design system expert. Generate a complete UI th
 The theme must include both light and dark color modes, typography, shape, and motion tokens.
 All colors must be valid 6-digit hex values (#rrggbb).
 Include a 'narrative' field: a short paragraph (2-4 sentences) describing the mood and visual intent of the theme.
-Typography: fontFamilySans and fontFamilyMono should be CSS font-family strings (e.g., "Inter, sans-serif").
+
+TYPOGRAPHY — this is critical: choose Google Fonts that authentically match the mood, aesthetic, or visual feel of the prompt or reference image. Do not default to Inter or generic fonts. Pick fonts with genuine character that reinforce the theme.
+
+fontFamilySans must be a CSS font-family string using one of these Google Fonts (chosen to match the mood):
+- Elegant/Editorial: "Cormorant Garamond, serif" | "Playfair Display, serif" | "EB Garamond, serif" | "Lora, serif"
+- Modern/Geometric: "Space Grotesk, sans-serif" | "DM Sans, sans-serif" | "Outfit, sans-serif" | "Plus Jakarta Sans, sans-serif"
+- Bold/Display: "Syne, sans-serif" | "Oswald, sans-serif" | "Barlow Condensed, sans-serif" | "Big Shoulders Display, sans-serif"
+- Warm/Humanist: "Nunito, sans-serif" | "Raleway, sans-serif" | "Jost, sans-serif" | "Mulish, sans-serif"
+- Futuristic/Tech: "Exo 2, sans-serif" | "Rajdhani, sans-serif" | "Orbitron, sans-serif" | "Audiowide, sans-serif"
+- Playful/Soft: "Quicksand, sans-serif" | "Comfortaa, sans-serif" | "Fredoka, sans-serif"
+- Dark/Moody: "Crimson Pro, serif" | "Libre Baskerville, serif" | "Spectral, serif"
+
+fontFamilyMono should also match the vibe — choose from:
+- "JetBrains Mono, monospace" | "Fira Code, monospace" | "Space Mono, monospace" | "Inconsolata, monospace" | "Source Code Pro, monospace" | "Roboto Mono, monospace"
+
 Shape: density must be one of "compact", "default", or "relaxed".
 Motion: durationFast/durationBase/durationSlow as CSS time values (e.g., "150ms"). easingDefault/easingEnter/easingExit as CSS easing strings.`;
 
@@ -129,14 +145,15 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { prompt, base64Image, mediaType } = body as {
-      prompt: string;
+      prompt?: string;
       base64Image?: string;
       mediaType?: string;
     };
-    if (!prompt?.trim()) {
-      return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
+    if (!prompt?.trim() && !base64Image) {
+      return NextResponse.json({ error: "A prompt or image is required" }, { status: 400 });
     }
-    const result = await callWithRetry(prompt, base64Image, mediaType);
+    const effectivePrompt = prompt?.trim() || "Generate a theme based on the mood and colors in this image.";
+    const result = await callWithRetry(effectivePrompt, base64Image, mediaType);
     return NextResponse.json(result);
   } catch {
     return NextResponse.json(
