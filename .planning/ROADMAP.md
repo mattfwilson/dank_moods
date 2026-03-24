@@ -115,7 +115,10 @@ Plans:
   1. The app loads at a public Vercel URL with no build or runtime errors
   2. LLM generation works end-to-end in the deployed environment — a prompt submitted on the live URL returns a generated theme
   3. Theme persistence works in production — saving a theme and reloading the page restores it correctly
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 06-01-PLAN.md — Add maxDuration to API route + Vercel CLI deploy + production smoke test (DEP-01)
 
 ## Progress
 
@@ -129,4 +132,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Preview Canvases | 3/3 | Complete   | 2026-03-17 |
 | 4. LLM Generation | 3/3 | Complete   | 2026-03-18 |
 | 5. Persistence, Export, and UX | 3/4 | In Progress|  |
-| 6. Deployment | 0/TBD | Not started | - |
+| 6. Deployment | 0/1 | Not started | - |
