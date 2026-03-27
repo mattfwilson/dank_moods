@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: "- [x] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement"
 status: executing
-stopped_at: v1.1 roadmap created — no plans started
-last_updated: "2026-03-27T15:59:44.538Z"
-last_activity: 2026-03-27 -- Phase 07 execution started
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-03-27T16:10:12.735Z"
+last_activity: 2026-03-27
 progress:
-  total_phases: 11
+  total_phases: 7
   completed_phases: 5
-  total_plans: 21
-  completed_plans: 18
+  total_plans: 17
+  completed_plans: 19
 ---
 
 # Project State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 ## Current Position
 
 Phase: 07 (schema-extension) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 07
-Last activity: 2026-03-27 -- Phase 07 execution started
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-03-27
 
 ```
 v1.1 Progress: [          ] 0%
@@ -72,6 +72,7 @@ Phase 11: [ ] Export Enhancement
 **v1.1 metrics:** (updated after each plan completion)
 
 *Updated after each plan completion*
+| Phase 07-schema-extension P02 | 4min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -127,6 +128,8 @@ Recent decisions affecting current work:
 - [v1.1 Roadmap]: CSS variable naming convention: `fontFamilySerif`/`fontFamilyDisplay` as token fields, `--font-serif`/`--font-display` as CSS variable names — consistent with existing `fontFamilySans`/`fontFamilyMono` pattern
 - [v1.1 Roadmap]: Italic URL construction (ital,wght@1,400 format) must be explicitly handled in Phase 9 — easy to overlook, omitting it silently breaks italic headings
 - [v1.1 Roadmap]: Bundle a minified JSON array of valid Google Fonts names (checked into repo) for runtime allowlist validation in Phase 10
+- [Phase 07-schema-extension]: Presets carry explicit default values for all 5 new typography fields — required for url-sharing roundtrip equality after Zod parse adds defaults
+- [Phase 07-schema-extension]: bodyFontWeight min(300) enforces WCAG legibility floor; headingFontStyle is z.string() not z.enum() to allow all CSS font-style values
 
 ### Pending Todos
 
@@ -141,6 +144,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-03-27
-Stopped at: v1.1 roadmap created — no plans started
+Last session: 2026-03-27T16:10:12.730Z
+Stopped at: Completed 07-02-PLAN.md
 Resume file: None

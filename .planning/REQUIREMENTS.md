@@ -55,8 +55,8 @@
 
 ### Typography Intelligence
 
-- [ ] **TYPO-01**: ThemeTokens schema extended with `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, and `headingFontStyle` fields — all backward-compatible via `.default()` so persisted localStorage themes do not break
-- [ ] **TYPO-02**: Body font weight minimum 300 enforced in Zod schema validation (WCAG legibility floor; weights 100–200 are never acceptable for body text)
+- [x] **TYPO-01**: ThemeTokens schema extended with `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, and `headingFontStyle` fields — all backward-compatible via `.default()` so persisted localStorage themes do not break
+- [x] **TYPO-02**: Body font weight minimum 300 enforced in Zod schema validation (WCAG legibility floor; weights 100–200 are never acceptable for body text)
 - [ ] **TYPO-03**: LLM infers font type (serif vs sans-serif) from aesthetic cues in the text prompt and/or uploaded reference image
 - [ ] **TYPO-04**: LLM outputs specific Google Fonts family names for heading and body text, chosen from a curated ~30-font allowlist baked into the system prompt
 - [ ] **TYPO-05**: LLM selects heading and body font weights appropriate to the aesthetic feel (e.g. "airy" → 300, "brutalist" → 900); body weight constrained to 300–500
@@ -121,8 +121,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-01 | Phase 5 | Complete |
 | UX-02 | Phase 5 | Complete |
 | DEP-01 | Phase 6 | Pending |
-| TYPO-01 | Phase 7 | Pending |
-| TYPO-02 | Phase 7 | Pending |
+| TYPO-01 | Phase 7 | Complete |
+| TYPO-02 | Phase 7 | Complete |
 | TYPO-03 | Phase 10 | Pending |
 | TYPO-04 | Phase 10 | Pending |
 | TYPO-05 | Phase 10 | Pending |

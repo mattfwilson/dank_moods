@@ -23,7 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 ### Milestone v1.1 — Typography Intelligence
 
-- [ ] **Phase 7: Schema Extension** - Extend ThemeTokens with font family, weight, and style fields; enforce WCAG legibility floor in Zod
+- [x] **Phase 7: Schema Extension** - Extend ThemeTokens with font family, weight, and style fields; enforce WCAG legibility floor in Zod (completed 2026-03-27)
 - [ ] **Phase 8: Preset Typography Personalization** - Update all 6 presets with distinct real Google Fonts matched to their visual aesthetics
 - [ ] **Phase 9: Injector Enhancement** - Load Google Fonts dynamically, inject new CSS variables, normalize font name casing
 - [ ] **Phase 10: LLM System Prompt and CSS Bridge** - Teach the LLM font taxonomy + allowlist; add italic heading support; wire CSS variables and globals
@@ -143,7 +143,7 @@ Plans:
 
 Plans:
 - [x] 07-01-PLAN.md — TDD RED: Failing test stubs for 5 new typography fields (TYPO-01) and bodyFontWeight floor (TYPO-02)
-- [ ] 07-02-PLAN.md — TDD GREEN: Add 5 fields to typographySchema with .default() values + full regression (TYPO-01, TYPO-02)
+- [x] 07-02-PLAN.md — TDD GREEN: Add 5 fields to typographySchema with .default() values + full regression (TYPO-01, TYPO-02)
 
 ### Phase 8: Preset Typography Personalization
 **Goal**: Each of the 6 preset themes renders with a distinct font personality that matches its visual aesthetic — the app no longer looks typographically identical across all presets
@@ -211,7 +211,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 7. Schema Extension | 1/2 | In Progress | - |
+| 7. Schema Extension | 2/2 | Complete   | 2026-03-27 |
 | 8. Preset Typography Personalization | 0/TBD | Not started | - |
 | 9. Injector Enhancement | 0/TBD | Not started | - |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
