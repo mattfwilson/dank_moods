@@ -139,3 +139,94 @@ describe("themeTokensSchema — TOK-04: motion tokens", () => {
     expect(result.success).toBe(false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// TYPO-01 / TYPO-02 — failing stubs (RED state, Plan 07-01)
+// These tests FAIL until Plan 07-02 extends the schema.
+// ---------------------------------------------------------------------------
+
+const validThemeWithTypo = {
+  ...validTheme,
+  typography: {
+    ...validTheme.typography,
+    headingFontFamily: "Playfair Display",
+    bodyFontFamily: "Source Sans 3",
+    headingFontWeight: 700,
+    bodyFontWeight: 400,
+    headingFontStyle: "normal",
+  },
+};
+
+describe("themeTokensSchema -- TYPO-01: typography extension fields", () => {
+  it("accepts a theme with all 5 new typography fields", () => {
+    const result = themeTokensSchema.safeParse(validThemeWithTypo);
+    expect(result.success).toBe(true);
+  });
+
+  it("backfills defaults when new fields are missing (backward compat)", () => {
+    // validTheme does NOT include the new fields — schema must default them
+    const result = themeTokensSchema.safeParse(validTheme);
+    expect(result.success).toBe(true);
+    const data = (result as { success: true; data: any }).data;
+    expect(data.typography.headingFontFamily).toEqual("Inter");
+    expect(data.typography.bodyFontWeight).toEqual(400);
+  });
+
+  it("parsed output includes headingFontWeight default of 700", () => {
+    const result = themeTokensSchema.safeParse(validTheme);
+    expect(result.success).toBe(true);
+    const data = (result as { success: true; data: any }).data;
+    expect(data.typography.headingFontWeight).toEqual(700);
+  });
+
+  it("parsed output includes headingFontStyle default of 'normal'", () => {
+    const result = themeTokensSchema.safeParse(validTheme);
+    expect(result.success).toBe(true);
+    const data = (result as { success: true; data: any }).data;
+    expect(data.typography.headingFontStyle).toEqual("normal");
+  });
+
+  it("accepts headingFontWeight at boundary 100", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, headingFontWeight: 100 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts headingFontWeight at boundary 900", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, headingFontWeight: 900 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts headingFontStyle 'italic'", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, headingFontStyle: "italic" } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(true);
+  });
+});
+
+describe("themeTokensSchema -- TYPO-02: bodyFontWeight legibility floor", () => {
+  it("rejects bodyFontWeight below 300 (e.g. 200)", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, bodyFontWeight: 200 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts bodyFontWeight at floor boundary 300", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, bodyFontWeight: 300 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts bodyFontWeight at ceiling 900", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, bodyFontWeight: 900 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects bodyFontWeight of 100", () => {
+    const theme = { ...validThemeWithTypo, typography: { ...validThemeWithTypo.typography, bodyFontWeight: 100 } };
+    const result = themeTokensSchema.safeParse(theme);
+    expect(result.success).toBe(false);
+  });
+});
