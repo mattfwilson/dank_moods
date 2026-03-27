@@ -139,11 +139,12 @@ Plans:
   2. All five new fields carry `.default()` values in the Zod schema so that a theme object missing these fields (e.g., a theme loaded from pre-v1.1 localStorage) passes validation without error
   3. The Zod schema rejects any theme where `bodyFontWeight` is below 300 — a saved theme with `bodyFontWeight: 200` fails validation
   4. Existing fields (`fontWeight`, `fontWeightBold`, `fontFamilySans`, `fontFamilyMono`) are preserved unchanged — no existing tests break
-**Plans**: 2 plans
+**Plans**: 3 plans
 
 Plans:
 - [x] 07-01-PLAN.md — TDD RED: Failing test stubs for 5 new typography fields (TYPO-01) and bodyFontWeight floor (TYPO-02)
 - [x] 07-02-PLAN.md — TDD GREEN: Add 5 fields to typographySchema with .default() values + full regression (TYPO-01, TYPO-02)
+- [ ] 07-03-PLAN.md — Gap closure: Add 5 missing typography fields to 4 test fixture files (TS2739 fix)
 
 ### Phase 8: Preset Typography Personalization
 **Goal**: Each of the 6 preset themes renders with a distinct font personality that matches its visual aesthetic — the app no longer looks typographically identical across all presets
@@ -211,7 +212,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 7. Schema Extension | 2/2 | Complete   | 2026-03-27 |
+| 7. Schema Extension | 2/3 | In Progress |  |
 | 8. Preset Typography Personalization | 0/TBD | Not started | - |
 | 9. Injector Enhancement | 0/TBD | Not started | - |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
