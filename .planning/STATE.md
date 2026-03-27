@@ -1,53 +1,54 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: Executing Phase 06
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-03-25T20:17:59.861Z"
+milestone: v1.1
+milestone_name: Typography Intelligence
+status: Roadmap defined — ready to plan Phase 07
+stopped_at: Roadmap created (no plans started)
+last_updated: "2026-03-27T00:00:00.000Z"
 progress:
-  total_phases: 6
-  completed_phases: 5
-  total_plans: 19
-  completed_plans: 18
+  total_phases: 5
+  completed_phases: 0
+  total_plans: TBD
+  completed_plans: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-17)
+See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Generate a mood, see it applied across real UI patterns immediately — so you can know if an aesthetic works before you build with it.
-**Current focus:** Phase 06 — deployment
+**Current focus:** Phase 07 — Schema Extension (v1.1 Typography Intelligence)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-27 — Milestone v1.1 Typography Intelligence started
+Phase: 7 — Schema Extension
+Plan: — (not started)
+Status: Roadmap defined, awaiting first plan
+Last activity: 2026-03-27 — v1.1 roadmap created (Phases 7–11)
+
+```
+v1.1 Progress: [          ] 0%
+Phase 7:  [ ] Schema Extension
+Phase 8:  [ ] Preset Typography Personalization
+Phase 9:  [ ] Injector Enhancement
+Phase 10: [ ] LLM System Prompt and CSS Bridge
+Phase 11: [ ] Export Enhancement
+```
 
 ## Performance Metrics
 
-**Velocity:**
+**Velocity (v1.0 reference):**
 
-- Total plans completed: 0
-- Average duration: —
-- Total execution time: —
+- Total plans completed (v1.0): 18
+- Average duration: ~3min/plan
+- Total execution time: ~54min
 
-**By Phase:**
+**By Phase (v1.0):**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
-
-**Recent Trend:**
-
-- Last 5 plans: —
-- Trend: —
-
-*Updated after each plan completion*
 | Phase 01-token-schema P01 | 2 | 2 tasks | 6 files |
 | Phase 01-token-schema P02 | 2 | 2 tasks | 4 files |
 | Phase 01-token-schema P03 | 2 | 2 tasks | 3 files |
@@ -66,6 +67,10 @@ Last activity: 2026-03-27 — Milestone v1.1 Typography Intelligence started
 | Phase 05-persistence-export-and-ux P02 | 3min | 1 tasks | 7 files |
 | Phase 05-persistence-export-and-ux P03 | 3min | 2 tasks | 13 files |
 | Phase 05-persistence-export-and-ux P04 | 3min | 3 tasks | 5 files |
+
+**v1.1 metrics:** (updated after each plan completion)
+
+*Updated after each plan completion*
 
 ## Accumulated Context
 
@@ -116,10 +121,16 @@ Recent decisions affecting current work:
 - [Phase 05-persistence-export-and-ux]: useRef for callback in spacebar hook to avoid re-registering listener on callback identity change
 - [Phase 05-persistence-export-and-ux]: TooltipProvider added via client Providers wrapper component to avoid use-client in server layout
 - [Phase 05-persistence-export-and-ux]: setGeneratedTheme auto-calls addToHistory so every LLM generation appears in history without component-level wiring
+- [v1.1 Roadmap]: Schema must come first — TypeScript propagates new field types to all consumers; wrong order causes cascading errors
+- [v1.1 Roadmap]: Presets before injector — preset switching is the fastest browser verification path for injector changes (no LLM call required)
+- [v1.1 Roadmap]: CSS variable naming convention: `fontFamilySerif`/`fontFamilyDisplay` as token fields, `--font-serif`/`--font-display` as CSS variable names — consistent with existing `fontFamilySans`/`fontFamilyMono` pattern
+- [v1.1 Roadmap]: Italic URL construction (ital,wght@1,400 format) must be explicitly handled in Phase 9 — easy to overlook, omitting it silently breaks italic headings
+- [v1.1 Roadmap]: Bundle a minified JSON array of valid Google Fonts names (checked into repo) for runtime allowlist validation in Phase 10
 
 ### Pending Todos
 
-None yet.
+- [Phase 9]: Handle italic axis URL construction in Google Fonts CSS2 API (`ital,wght@1,400` format vs `wght@400`) — must be explicit in plan
+- [Phase 10]: Decide implementation detail for font catalog (build-time generated JSON vs. bundled static array) before planning Phase 10
 
 ### Blockers/Concerns
 
@@ -129,6 +140,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T19:37:41.660Z
-Stopped at: Completed 05-03-PLAN.md
+Last session: 2026-03-27
+Stopped at: v1.1 roadmap created — no plans started
 Resume file: None

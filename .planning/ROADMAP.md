@@ -12,12 +12,22 @@ The project builds from a strict architectural dependency chain: the token schem
 
 Decimal phases appear between their surrounding integers in numeric order.
 
+### Milestone v1.0
+
 - [x] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement (completed 2026-03-17)
 - [x] **Phase 2: Theming Engine** - Build the CSS injector, preset theme library, Zustand store, and offline fallback (completed 2026-03-17)
 - [x] **Phase 3: Preview Canvases** - Construct the shadcn/ui example page layouts that consume CSS variables (completed 2026-03-17)
 - [x] **Phase 4: LLM Generation** - Wire up text + image prompting, the Vercel API route, and streaming generation (completed 2026-03-18)
 - [ ] **Phase 5: Persistence, Export, and UX** - Add save/restore, history timeline, all export formats, keyboard shortcut, and URL sharing
 - [ ] **Phase 6: Deployment** - Deploy the app to Vercel and verify it is publicly accessible
+
+### Milestone v1.1 — Typography Intelligence
+
+- [ ] **Phase 7: Schema Extension** - Extend ThemeTokens with font family, weight, and style fields; enforce WCAG legibility floor in Zod
+- [ ] **Phase 8: Preset Typography Personalization** - Update all 6 presets with distinct real Google Fonts matched to their visual aesthetics
+- [ ] **Phase 9: Injector Enhancement** - Load Google Fonts dynamically, inject new CSS variables, normalize font name casing
+- [ ] **Phase 10: LLM System Prompt and CSS Bridge** - Teach the LLM font taxonomy + allowlist; add italic heading support; wire CSS variables and globals
+- [ ] **Phase 11: Export Enhancement** - Add typography tokens (families, weights, heading style) to the CSS export output
 
 ## Phase Details
 
@@ -120,10 +130,69 @@ Plans:
 Plans:
 - [ ] 06-01-PLAN.md — Add maxDuration to API route + Vercel CLI deploy + production smoke test (DEP-01)
 
+### Phase 7: Schema Extension
+**Goal**: The ThemeTokens contract carries real font family names and weight values — all downstream layers (injector, LLM, presets, export) can reference these fields without TypeScript errors, and persisted localStorage themes do not break
+**Depends on**: Phase 6
+**Requirements**: TYPO-01, TYPO-02
+**Success Criteria** (what must be TRUE):
+  1. `ThemeTokens` exposes `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, and `headingFontStyle` fields — TypeScript accepts these across the entire codebase with no `any` casts
+  2. All five new fields carry `.default()` values in the Zod schema so that a theme object missing these fields (e.g., a theme loaded from pre-v1.1 localStorage) passes validation without error
+  3. The Zod schema rejects any theme where `bodyFontWeight` is below 300 — a saved theme with `bodyFontWeight: 200` fails validation
+  4. Existing fields (`fontWeight`, `fontWeightBold`, `fontFamilySans`, `fontFamilyMono`) are preserved unchanged — no existing tests break
+**Plans**: TBD
+
+### Phase 8: Preset Typography Personalization
+**Goal**: Each of the 6 preset themes renders with a distinct font personality that matches its visual aesthetic — the app no longer looks typographically identical across all presets
+**Depends on**: Phase 7
+**Requirements**: TYPO-09
+**Success Criteria** (what must be TRUE):
+  1. Each of the 6 presets (`slate`, `ember`, `frost`, `midnight`, `forest`, `rose`) has a unique `headingFontFamily` and `bodyFontFamily` value — no two presets share the same font pairing
+  2. All preset font family values are real names from the Google Fonts catalog — applying a preset causes the correct fonts to visually render in the browser (verified by switching presets offline, then online)
+  3. The shared `SHARED` typography constant is removed; every preset defines its own complete typography object satisfying the updated schema
+  4. Switching between presets in the browser shows visually distinct typography with no FOUF — heading and body fonts change on every preset switch
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 9: Injector Enhancement
+**Goal**: Switching to any theme — generated or preset — causes the correct Google Fonts to load dynamically and render immediately, with all new CSS variables available to the component layer
+**Depends on**: Phase 8
+**Requirements**: TYPO-07
+**Success Criteria** (what must be TRUE):
+  1. Applying a theme triggers a `<link>` tag injection into `<head>` that requests exactly the two font families (heading and body) at only the weights used by that theme — no unused weight variants are loaded
+  2. The CSS variables `--font-serif`, `--font-display`, `--font-weight-body`, and `--font-weight-heading` are set on the document when a theme is applied — inspecting the DOM confirms their values match the theme's token fields
+  3. Font family names are normalized to Title Case before URL construction — a theme with `headingFontFamily: "space grotesk"` loads the same font as one with `"Space Grotesk"`
+  4. The browser DevTools Network tab shows Google Fonts requests for the correct family names when a theme is switched
+**Plans**: TBD
+
+### Phase 10: LLM System Prompt and CSS Bridge
+**Goal**: The LLM makes informed, aesthetic-appropriate font choices from a curated vocabulary — and those choices render correctly in the app via updated CSS variable wiring and a robust runtime fallback
+**Depends on**: Phase 9
+**Requirements**: TYPO-03, TYPO-04, TYPO-05, TYPO-06, TYPO-08
+**Success Criteria** (what must be TRUE):
+  1. Submitting a text prompt with a recognizable aesthetic cue (e.g., "brutalist", "romantic", "minimal") produces a generated theme whose font families are real names from the curated allowlist — not generic stacks or hallucinated commercial names
+  2. Prompts implying a heavy aesthetic return heading font weights of 700–900; prompts implying an airy aesthetic return heading font weights of 200–400; body weight is always in the 300–500 range
+  3. Editorial and fashion prompts produce themes where `headingFontStyle` is `"italic"` and the heading font family is one of the four fonts with expressive italic designs (Playfair Display, Cormorant Garamond, Lora, Fraunces)
+  4. When the LLM outputs a font name not in the allowlist, the app silently falls back to an aesthetic-appropriate default font and continues rendering — no error is shown, no broken layout appears
+  5. The `@theme inline` block in `globals.css` exposes `--font-serif` and `--font-display` as Tailwind CSS variables — shadcn/ui components that reference these variables render the correct font
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 11: Export Enhancement
+**Goal**: Users exporting a theme's CSS variables receive a complete token set — font families, weights, and heading style are included alongside color tokens
+**Depends on**: Phase 10
+**Requirements**: TYPO-10
+**Success Criteria** (what must be TRUE):
+  1. Copying the CSS variables export for any theme includes custom properties for `--heading-font-family`, `--body-font-family`, `--heading-font-weight`, `--body-font-weight`, and `--heading-font-style` in the `:root` block
+  2. The exported CSS variables for a generated theme match the font values applied to the live preview — copy-pasting the export into a new project produces the same typography
+  3. Themes that were saved before v1.1 (with no typography tokens) export gracefully using the default fallback values rather than producing empty or malformed CSS properties
+**Plans**: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
+
+### Milestone v1.0
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -133,3 +202,13 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 4. LLM Generation | 3/3 | Complete   | 2026-03-18 |
 | 5. Persistence, Export, and UX | 3/4 | In Progress|  |
 | 6. Deployment | 0/1 | Not started | - |
+
+### Milestone v1.1 — Typography Intelligence
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 7. Schema Extension | 0/TBD | Not started | - |
+| 8. Preset Typography Personalization | 0/TBD | Not started | - |
+| 9. Injector Enhancement | 0/TBD | Not started | - |
+| 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
+| 11. Export Enhancement | 0/TBD | Not started | - |

@@ -121,17 +121,27 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-01 | Phase 5 | Complete |
 | UX-02 | Phase 5 | Complete |
 | DEP-01 | Phase 6 | Pending |
+| TYPO-01 | Phase 7 | Pending |
+| TYPO-02 | Phase 7 | Pending |
+| TYPO-03 | Phase 10 | Pending |
+| TYPO-04 | Phase 10 | Pending |
+| TYPO-05 | Phase 10 | Pending |
+| TYPO-06 | Phase 10 | Pending |
+| TYPO-07 | Phase 9 | Pending |
+| TYPO-08 | Phase 10 | Pending |
+| TYPO-09 | Phase 8 | Pending |
+| TYPO-10 | Phase 11 | Pending |
 
 **v1 Coverage:**
 - v1 requirements: 22 total
 - Mapped to phases: 22
 - Unmapped: 0 ✓
 
-**v1.1 Coverage:** (updated after roadmap creation)
+**v1.1 Coverage:**
 - v1.1 requirements: 10 total
-- Mapped to phases: TBD
-- Unmapped: TBD
+- Mapped to phases: 10
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-17*
-*Last updated: 2026-03-27 — v1.1 Typography Intelligence requirements added*
+*Last updated: 2026-03-27 — v1.1 traceability filled in (Phases 7–11)*
