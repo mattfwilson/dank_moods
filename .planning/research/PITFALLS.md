@@ -1,361 +1,370 @@
-# Domain Pitfalls
+# Pitfalls Research
 
-**Domain:** UI Moodboard / Theme Generator Web App
-**Project:** Moodboard Studio
-**Researched:** 2026-03-17
-**Confidence note:** External research tools unavailable. All findings are from domain knowledge (cutoff August 2025). Confidence levels reflect this. Verify critical claims before acting.
+**Domain:** Typography Intelligence — LLM font selection + Google Fonts dynamic loading in a Next.js 15 / Vercel moodboard app
+**Project:** Moodboard Studio v1.1
+**Researched:** 2026-03-27
+**Confidence:** HIGH (web-verified) for font API behavior, schema migration, and WCAG; MEDIUM for Next.js-specific font variable interaction details
 
 ---
 
 ## Critical Pitfalls
 
-Mistakes that cause rewrites, broken UIs, or fundamentally unusable features.
+Mistakes that cause broken font rendering, FOUC, or silent theme corruption in this specific integration.
 
 ---
 
-### Pitfall 1: LLM Outputs Semantically Invalid Color Values
+### Pitfall 1: LLM Hallucinating Google Fonts Family Names
 
-**What goes wrong:** The LLM returns color values that parse as valid JSON but are semantically broken. Examples: hex values outside 3/6/8 digit format (`#GGH123`, `#12345`), HSL values with out-of-range components (`hsl(400, 150%, -10%)`), named colors that aren't valid CSS (`"warmgray"`, `"offwhite"`), or OKLCH values the LLM invented that aren't real (`oklch(1.2 0.5 400)`). Zod/JSON schema validation passes because the field is a string — but the browser renders nothing or `transparent`.
+**What goes wrong:**
+The LLM outputs a font family name that does not exist on Google Fonts — e.g., `"Neue Haas Grotesk, sans-serif"`, `"San Francisco, sans-serif"`, `"Graphik, sans-serif"`, or `"GT Walsheim, sans-serif"`. These are real, popular commercial typefaces the LLM knows from training data but which are not available on Google Fonts. The `loadGoogleFont()` function in `injector.ts` constructs a CSS2 API URL with the name, Google returns a 400 or silently returns an empty stylesheet, the `<link>` element has its `href` set with no error thrown, the font-family CSS variable is set to the hallucinated name, and the browser renders the fallback generic instead — with zero error signal to the app.
 
-**Why it happens:** LLMs generate plausible-looking tokens based on training patterns. Color format consistency is not enforced by JSON schema (string type accepts anything). The LLM may also switch color formats mid-response (mixing hex, rgb, hsl, oklch), making normalization brittle.
+**Why it happens:**
+The LLM training corpus contains references to thousands of typefaces across licensing tiers. The model conflates "fonts it knows about" with "fonts available on Google Fonts." This is especially likely for aesthetic moods that call for premium-tier fonts (editorial, luxury, brutalist) because those aesthetics are associated with licensed commercial fonts the LLM knows well but which are not on Google Fonts.
 
-**Consequences:** CSS variables are injected but render as invalid values. Components either inherit unexpected colors or render transparently. The UI looks broken in subtle ways — borders disappear, text becomes invisible — and the root cause is non-obvious.
+The current system prompt in `route.ts` already mitigates this by providing a curated list of valid Google Fonts per aesthetic category. This is the right pattern. But the mitigation is brittle: the LLM can still pick adjacent-sounding names, ignore the list under certain prompt pressures, or output a font name with a spelling variant (e.g., `"Cormorant"` vs `"Cormorant Garamond"`) that resolves differently on the API.
 
-**Prevention:**
-- Define a strict color format contract in the LLM prompt (e.g., "all colors MUST be 6-digit hex"). One format, never mixed.
-- Post-parse every color value through a validation function (regex for hex: `/^#[0-9A-Fa-f]{6}$/`). Reject the entire theme response if any field fails.
-- Use structured output (OpenAI) or tool-use patterns (Anthropic) to constrain the schema, but treat this as defense-in-depth, not a guarantee.
-- Have a fallback: if validation fails, retry the LLM call once, then fall back to the closest preset theme.
+**How to avoid:**
+- Keep the curated allow-list in the system prompt as the primary defense. This is already implemented and working.
+- Add post-generation validation: after the LLM outputs `fontFamilySans` and `fontFamilyMono`, extract the font family name (the first name before the comma) and check it against a local copy of the Google Fonts catalog. The Developer API (`https://www.googleapis.com/webfonts/v1/webfonts?key=API_KEY`) returns all ~1,500 families. Store a minified family-name array at build time.
+- If the name is not found in the local catalog, fall back to a known safe font from the same aesthetic category (e.g., if "Neue Haas Grotesk" fails, fall back to "Space Grotesk" for modern/geometric).
+- Never silently swallow a bad font name — log it and apply the fallback so the team can update the allow-list.
 
 **Warning signs:**
-- Components rendering with `transparent` backgrounds on first generation
-- Inconsistent color formats in the LLM response (one field is hex, another is rgb)
-- The LLM using descriptive names instead of values (`"primary": "a warm amber"`)
+- Font loads in dev (because the system prompt is working) but occasional user reports of "generic-looking fonts" in production
+- The `<link>` for the font is present in DevTools but the Network tab shows the Google Fonts URL returned an empty or 400 response
+- The rendered font matches the browser's default sans-serif but the CSS variable shows a named font family
 
-**Phase:** Address in Phase: LLM integration / theme generation core
+**Phase to address:** v1.1 — LLM prompt + font validation layer (schema extension task)
 
 ---
 
-### Pitfall 2: Missing Semantic Tokens Breaks Contrast Ratios Silently
+### Pitfall 2: Google Fonts API Silently Ignoring Unavailable Weight Variants
 
-**What goes wrong:** The LLM generates a visually appealing color palette but only at the palette level (`--color-blue-500: #3B82F6`). The semantic tokens derived from it (`--foreground`, `--muted-foreground`, `--card-foreground`) are either missing, left at their defaults, or derived incorrectly. Result: white text on a white background, or a 1.2:1 contrast ratio on body text.
+**What goes wrong:**
+The current `injector.ts` requests every font at `wght@300;400;500;600;700;800;900`. Many Google Fonts do not have all these weights. Google's CSS2 API does not return a 400 error for unsupported weights — it silently drops the unavailable weights and returns CSS only for what exists. For example, `Cormorant Garamond` does not have weight 800 or 900. `Oswald` does not have weights 500 or 600. If the LLM outputs `fontWeight: 800` for a theme using `Cormorant Garamond`, the browser will not find weight 800 and will apply font-weight synthesis (faux bold) or fall back to the nearest available weight — producing a different visual result than intended.
 
-**Why it happens:** The LLM is reasoning about aesthetic color choices, not WCAG contrast ratios. It does not automatically verify that `background` + `foreground` pairings meet 4.5:1. If the prompt doesn't explicitly require semantic tokens to be contrast-safe, they won't be.
+The deeper problem: if the theme token sets `fontWeight: 800` but the font only goes to 700, the CSS variable `--font-weight: 800` is applied and `font-weight: 800` is used in components, but the browser silently renders weight 700 with synthetic bolding that looks wrong.
 
-**Consequences:** Generated themes look fine in screenshots but are unreadable in practice. Dark mode is especially vulnerable — the LLM generates dark backgrounds but forgets to lighten the foreground tokens.
+**Why it happens:**
+The injector requests a broad weight range assuming all fonts are variable or have all weights. The LLM is instructed to choose weight values without knowing which weights are available for the specific font it chose.
 
-**Prevention:**
-- Include explicit contrast requirements in the LLM prompt: "ensure foreground on background has a minimum contrast ratio of 4.5:1."
-- After receiving the theme, programmatically calculate contrast ratios for all foreground/background pairs using a WCAG algorithm (relative luminance formula). Flag pairs below 3:1 as errors, 3:1–4.5:1 as warnings.
-- Build a contrast-check utility early and run it in the theme validation pipeline before applying any theme to the UI.
+**How to avoid:**
+- Store weight availability alongside the font catalog. The Google Fonts Developer API response includes `variants` per family (e.g., `["300","regular","700","italic","300italic"]`). Use this to validate that the LLM's chosen `fontWeight` and `fontWeightBold` are available for the chosen font.
+- In the LLM system prompt, constrain weight choices: for most display fonts, only 400 and 700 are guaranteed safe. The prompt should say "choose weights that are available for the font — prefer 400/700 unless the aesthetic specifically demands lighter/heavier weights."
+- In the injector, only request weights that the font actually supports rather than a blanket 300–900 range. This also reduces the size of the Google Fonts CSS response.
 
 **Warning signs:**
-- Themes where `--background` and `--foreground` are both in the same lightness range
-- Muted text that disappears against card backgrounds
-- Dark mode themes where `--muted-foreground` is a dark gray on a dark background
+- Fonts rendering with oddly bold or thin strokes despite the correct weight number in DevTools
+- The Google Fonts URL in Network tab shows a `?family=FontName:wght@300;400...` but the returned CSS only contains `@font-face` blocks for some weights
 
-**Phase:** Address in Phase: LLM integration + design token layer
+**Phase to address:** v1.1 — font loading + weight guardrails task
 
 ---
 
-### Pitfall 3: shadcn/ui CSS Variable Naming Conflicts
+### Pitfall 3: `next/font` CSS Variable Conflict with Dynamic `injector.ts` Injection
 
-**What goes wrong:** shadcn/ui uses a specific HSL-channel CSS variable convention: `--primary: 222.2 47.4% 11.2%` (space-separated HSL channels, not a full color value). Themes that inject `--primary: #1a2b3c` or `--primary: hsl(222, 47%, 11%)` break every shadcn component that uses `hsl(var(--primary))` because the `hsl()` wrapper is already in the component.
+**What goes wrong:**
+`layout.tsx` uses `next/font/google` to load Inter, JetBrains Mono, and Urbanist at build time, assigning them to CSS variables `--font-sans`, `--font-mono`, and `--font-display` on the `<html>` element via class names (e.g., `inter.variable`). The `applyTheme()` function in `injector.ts` overrides `--font-sans` and `--font-mono` by calling `document.body.style.setProperty("--font-sans", ...)`.
 
-**Why it happens:** Developers — and LLMs — default to full color values. The shadcn convention is non-standard and counterintuitive. The LLM will almost certainly output hex or full hsl values unless explicitly instructed otherwise.
+This creates a CSS specificity conflict. The `next/font` variable is set via a class on `<html>`, which becomes part of the cascade at the `:root`/class level. The `body.style.setProperty` sets the variable inline on `<body>`, which is a descendant of `<html>`. Inline styles have higher specificity than class-based declarations, so the injector's value wins on `<body>` and its descendants. This works by accident, not by design.
 
-**Consequences:** All shadcn components render with completely wrong colors or as black/invalid. The failure is silent — CSS just ignores invalid `hsl()` calls, falling back to browser defaults or inherited values. Debugging is confusing because the variable is set but the component looks wrong.
+The real problem: on Next.js App Router, `next/font` is expected to be the authoritative font mechanism. When you manually inject `--font-sans` on `body`, you bypass the SSR-rendered font class, creating an inconsistency between the server render (which has `inter.variable` class → Inter) and the client after hydration (which has the dynamically injected font). This produces a hydration warning in development and a FOUF (flash of unstyled font) on first load because the SSR-rendered HTML uses the static `next/font` font until the client injector runs.
 
-**Prevention:**
-- In the LLM prompt, provide the exact format: "shadcn/ui variables must use the format `H S% L%` (e.g., `222.2 47.4% 11.2%`) not hex or full hsl()."
-- Include a format example for every color token type in the prompt.
-- In the validation layer, check that shadcn-mapped tokens match the channel-only pattern `/^\d+\.?\d*\s+\d+\.?\d*%\s+\d+\.?\d*%$/`.
-- Alternatively: accept hex from the LLM and convert programmatically to HSL channels before injection. This is more robust than relying on LLM format compliance.
-- Note: If Tailwind v4 is used instead of v3, shadcn/ui's variable convention may change — verify against the version in use.
+**How to avoid:**
+- The injector already correctly sets variables on `document.body` rather than `document.documentElement` — this means the dynamic font overrides the static `next/font` font for body content (the intent). This is the correct approach for this use case.
+- Add `suppressHydrationWarning` to the `<body>` tag in `layout.tsx` to suppress the hydration mismatch warning that arises from the server/client font variable difference.
+- Explicitly document in code comments that the `next/font` loaded fonts (Inter, JetBrains Mono) serve as both the SSR fallback and the default preset fonts. Dynamic injection overrides them for generated themes but always falls back to them if font loading fails.
+- For the FOUF: accept it as a minor UX trade-off for dynamic font selection, or show a brief loading state when a theme with a non-default font is first applied.
 
 **Warning signs:**
-- All component backgrounds rendering as black or transparent after theme injection
-- CSS DevTools showing `hsl(#3b82f6)` — the `hsl()` wrapper wrapping a hex value
+- Hydration warning in dev console: "Prop `style` did not match"
+- Font briefly shows as Inter on page load before switching to the theme font
+- CSS DevTools showing `--font-sans` set at both `html` level (via class) and `body` level (inline)
 
-**Phase:** Address in Phase: design token layer / component library integration
+**Phase to address:** v1.1 — injector update + layout.tsx adjustment
 
 ---
 
-### Pitfall 4: FOUC on Theme Application and Page Load
+### Pitfall 4: Zod Schema Extension Breaking Existing Persisted Themes
 
-**What goes wrong:** There is a visible flash where the page renders with the default/browser theme before the saved theme's CSS variables are injected. This is most common on page reload when loading a saved theme from localStorage.
+**What goes wrong:**
+The current `typographySchema` does not include explicit heading/body font family fields with semantic names or minimum weight constraints. When the schema is extended for v1.1 (e.g., adding `fontFamilyHeading` or making `fontWeight` a constrained enum), existing saved themes in localStorage will fail the new Zod schema because they were saved under the old schema.
 
-**Why it happens:** In Next.js (or any SSR/SSG framework), the HTML is rendered server-side without knowing the user's saved theme. The CSS variables are injected client-side via JavaScript after hydration. The browser paints the default-themed UI before the JS runs.
+The `loadPersistedData()` function in `theme-store.ts` uses `JSON.parse` directly without schema validation. If it passes raw parsed data to a function that expects the new schema, TypeScript may not catch the mismatch at runtime.
 
-**Consequences:** Every page load briefly shows the wrong theme. For a tool whose entire purpose is visual aesthetics, this is a jarring UX defect.
+The more subtle problem: if the schema makes new fields required (not `.optional()`), themes saved under v1.0 (including the six built-in presets, which use `fontFamilySans: "Inter, system-ui, sans-serif"`) will fail validation. If validation happens at `applyTheme()` time, the app silently does nothing.
 
-**Prevention:**
-- Inject a blocking `<script>` in `<head>` (before the body renders) that reads the saved theme from localStorage and applies the CSS variables immediately to `:root`. This script runs synchronously before any paint.
-- Keep this script minimal and synchronous — no async, no module imports. It must complete before the first paint.
-- In Next.js, place this in `app/layout.tsx` using `dangerouslySetInnerHTML` with `suppressHydrationWarning` on the html element.
-- For themes stored elsewhere (IndexedDB, server), FOUC is much harder to prevent — keep theme data in localStorage specifically to enable this pattern.
+**Why it happens:**
+Schema migrations for localStorage data are rarely planned in advance. Zod schemas are commonly extended by adding required fields without considering backward compatibility. The preset themes in `presets.ts` use the SHARED typography object — when that is updated, all presets change together. But saved themes in localStorage were serialized from the old schema and have no migration path.
+
+**How to avoid:**
+- Add all new typography fields to the schema as `.optional()` first. Apply defaults in the injector/apply logic: `tokens.typography.fontFamilyHeading ?? tokens.typography.fontFamilySans`. This means old saved themes continue to work with sensible defaults.
+- If fields later become required, write a one-time migration in `loadPersistedData()` that transforms old-format data to new-format before storing back to localStorage.
+- Do not add new required fields to `typographySchema` without a migration plan for the six built-in presets AND existing localStorage data.
+- The Zod `extend()` pattern used in the API route (`themeTokensSchema.extend({ narrative: ... })`) is the correct model: extend non-destructively.
+- When the schema version changes materially, consider adding a `schemaVersion` field to the serialized theme object in localStorage, defaulting to `1` when absent, and reading the version to decide which migration to apply.
 
 **Warning signs:**
-- A visible white flash or default-theme flash on hard reload
-- Theme "jumping" from default to saved state after 100-200ms
+- New field added as `z.string()` (required) rather than `z.string().optional()`
+- `loadPersistedData()` does not validate parsed data against the current schema
+- The six preset themes in `presets.ts` are not updated alongside the schema change
 
-**Phase:** Address in Phase: state persistence / saved themes
+**Phase to address:** v1.1 — schema extension task (must be the very first change, before any other code touches the schema)
 
 ---
 
-### Pitfall 5: Vercel Serverless Timeout on LLM Calls
+### Pitfall 5: Google Fonts Link Injection Creating FOUF on Theme Switch
 
-**What goes wrong:** LLM API calls for theme generation — especially with image inputs — can take 15–45 seconds. Vercel's default serverless function timeout is 10 seconds on the Hobby plan, 60 seconds on Pro. On Hobby, non-streaming generation fails silently with a 504 gateway timeout. Even on Pro, complex image + text prompts may exceed 60 seconds under load.
+**What goes wrong:**
+When a user switches from one generated theme (using e.g. `Playfair Display`) to another (using e.g. `Space Grotesk`), the `loadGoogleFont()` function in `injector.ts` checks `if (link.href !== url)` and updates the `href`. The browser then makes a new network request to Google Fonts. Until that request completes and the font is available, the browser renders with the fallback generic font (`serif` or `sans-serif`). On a slow connection, this flash can last 500ms–2s.
 
-**Why it happens:** LLM generation time scales with output token count. A full design token schema is large. Vision inputs add pre-processing time. Cold starts add 1–3 seconds before the API call even begins.
+The font `display: swap` parameter in the Google Fonts URL means the browser displays the fallback while loading, which is correct for initial page load but creates a jarring swap effect during interactive theme switching.
 
-**Consequences:** The user clicks "Generate," waits 10+ seconds, gets a spinner, and then an error with no useful message. The UX for the core feature of the app is broken under normal usage conditions.
+**Why it happens:**
+The `display=swap` parameter is correct for initial load but not ideal for dynamic switching scenarios where the user expects an immediate visual update.
 
-**Prevention:**
-- Use streaming responses (Anthropic streaming / OpenAI streaming) and stream the token output to the client via a Server-Sent Events or streaming API route. The client starts receiving data within 1–2 seconds and can show progressive feedback.
-- On Vercel, use Edge Runtime for streaming routes — Edge has a 30-second streaming timeout and no cold starts, vs Hobby serverless 10-second hard timeout.
-- For non-streaming fallback, use Vercel Pro with `maxDuration: 60` in the route config.
-- Show progress feedback: "Generating palette...", "Building typography tokens...", using streamed partial output if possible.
+**How to avoid:**
+- Preload the font stylesheet (and trigger font download) before applying the theme to the DOM. Load the font, wait for `document.fonts.ready` or listen to `FontFaceSet.load()`, then apply the theme variables in a single operation.
+- Use `display=block` for dynamically injected fonts during an active user-triggered theme switch. This shows blank text rather than the wrong font, but the blank period is shorter than the swap period in practice.
+- Alternatively, accept the FOUF as a minor UX cost and show a brief loading state in the theme switcher UI while the font loads.
+- Cache: if the same font family has been loaded before in the session (the `<link>` tag exists with the correct `href`), the browser cache should serve it instantly on the second visit. No additional work needed.
 
 **Warning signs:**
-- Testing on localhost succeeds but Vercel production silently times out
-- No streaming — waiting for the full response before showing anything
-- Using Hobby plan without Edge Runtime
+- Font briefly shows as a serif or sans-serif generic during theme switching
+- The Network tab shows the Google Fonts CSS URL being re-fetched on every theme switch
 
-**Phase:** Address in Phase: LLM integration / API route design
+**Phase to address:** v1.1 — injector update (loading strategy)
 
 ---
 
-### Pitfall 6: Image Upload Payload Exceeds Vercel Limits
+### Pitfall 6: CSS Variable Scoped to `body` Not Picked Up by Components Rendered Outside `body`
 
-**What goes wrong:** Users upload reference images as base64-encoded strings in the request body to the serverless API route. Vercel has a 4.5MB body size limit for serverless functions. A high-resolution JPEG can be 3–8MB before base64 encoding, which adds ~33% overhead, pushing it to 4–11MB. Vercel silently rejects the request with a 413 error before the function runs.
+**What goes wrong:**
+`injector.ts` sets `--font-sans` and `--font-mono` on `document.body` (not `document.documentElement`). shadcn/ui components are designed to look up `--font-sans` from the `:root` or `html` element via inheritance. Since `body` is a descendant of `html`, setting the variable on `body` works for all body-rendered content via CSS inheritance.
 
-**Why it happens:** Base64 encoding is the easy path for image-in-JSON-body transmission. Developers test with small images and don't hit the limit until real-world usage.
+However, portals (dialogs, dropdowns, tooltips rendered via `document.body.appendChild`) still work because they are appended to `body`. The risk is with any component that uses `getComputedStyle(document.documentElement)` to read the variable programmatically — they will get the `next/font` value (from the `html` class), not the injected theme value (from `body`'s inline style).
 
-**Consequences:** Image upload appears to work during development (small test images) but fails in production for any real photo. The user gets a cryptic error.
+A secondary risk: if any future component attaches a portal to `document.head` or an element above `body`, the font variable inheritance chain would break.
 
-**Prevention:**
-- Enforce a client-side file size limit before upload (e.g., 2MB raw, which becomes ~2.7MB base64, safely under 4.5MB).
-- Show a clear error message at file selection time if the file is too large, not at generation time.
-- Consider client-side image resizing before encoding: resize to max 1024px on the longest side before converting to base64. Most LLMs only need thumbnail-quality images for aesthetic/mood extraction — a 1024px JPEG is sufficient.
-- Do not rely on server-side rejection — validate on the client.
+**How to avoid:**
+- Consider moving font-variable injection to `document.documentElement` (`:root`) instead of `document.body`. This is consistent with where color variables are injected (in `applyShadcnColorSet`). The only reason for `body` is to give it higher specificity than the `next/font` class on `html` — but since inline styles always win over class-based cascade, moving to `documentElement` with inline style would also win.
+- Alternatively, explicitly set `--font-sans` on `:root` instead of `body` and accept that `next/font`'s class-based variable is superseded by the inline style on the root element.
 
 **Warning signs:**
-- Testing with small PNG icons but the use case involves real photos
-- No file size validation before the API call
-- 413 errors appearing in production logs
+- Font variable reads correctly in component rendering but wrong value retrieved via `getComputedStyle(document.documentElement).getPropertyValue('--font-sans')`
+- Dialogs or tooltips using a different font family than the main content
 
-**Phase:** Address in Phase: image upload / LLM integration
+**Phase to address:** v1.1 — injector review during implementation
+
+---
+
+### Pitfall 7: Google Fonts Privacy/GDPR Issue in Production
+
+**What goes wrong:**
+The `loadGoogleFont()` function dynamically injects `<link>` tags pointing to `fonts.googleapis.com`. This causes the user's browser to make a request to Google servers, transferring the user's IP address to Google. Multiple EU courts (notably the Munich ruling) have determined this constitutes a GDPR violation when no explicit user consent is obtained, because the IP transfer is not "strictly necessary" and self-hosting is a readily available alternative.
+
+For a personal tool deployed on Vercel with no EU users, this is low practical risk. However, if the app is ever shared or made publicly accessible, this becomes a compliance exposure.
+
+**Why it happens:**
+Dynamic font loading via `<link>` tags is the standard approach for runtime font selection, but it inherently involves a third-party network request.
+
+**How to avoid:**
+- For this personal tool, the risk is acceptable given the use case. Document it explicitly.
+- If the app is ever made public, the mitigation is to use Next.js's `next/font/google` for all fonts — which downloads and self-hosts them at build time with no runtime Google request. However, `next/font` requires knowing the fonts at build time, which conflicts with the dynamic LLM-driven font selection in this milestone.
+- A hybrid approach: use `next/font` for the whitelist of allowed fonts (pre-load all ~30 fonts from the system prompt's curated list at build time) and serve them locally. This eliminates runtime Google requests entirely while still supporting all fonts the LLM can choose from.
+
+**Warning signs:**
+- App is shared publicly without reviewing the Google Fonts privacy implication
+- No mention of the third-party font request in any privacy policy or terms
+
+**Phase to address:** v1.1 — document as known limitation; v2.0 — migrate to self-hosted if app goes public
 
 ---
 
 ## Moderate Pitfalls
 
-Mistakes that cause significant rework but not full rewrites.
+Issues that add debugging time but don't break the feature entirely.
 
 ---
 
-### Pitfall 7: navigator.onLine is Unreliable for LLM Availability
+### Pitfall 8: Font Weight Below 300 Violating WCAG Legibility at Small Sizes
 
-**What goes wrong:** The app uses `navigator.onLine` to decide whether to show "Generate with AI" or "offline mode / presets only." `navigator.onLine` returns `true` when the device has any network connection — including a WiFi connection to a router with no internet, a corporate firewall blocking the LLM API, or a VPN that blocks external AI services.
+**What goes wrong:**
+The LLM may choose `fontWeight: 100` or `fontWeight: 200` for "airy" or "ethereal" themes. WCAG 2.1 does not specify a minimum numeric font weight, but it explicitly warns that fonts with "extraordinarily thin strokes" require much higher contrast ratios than standard weights to be legible. At weight 100 or 200, body text at 14–16px fails practical legibility even if the color contrast ratio technically passes 4.5:1.
 
-**Why it happens:** `navigator.onLine` is a browser hint about network interface status, not actual internet reachability or LLM API availability.
+The current Zod schema allows `fontWeight` from 100 to 900 (`z.number().int().min(100).max(900)`). Nothing prevents the LLM from outputting 100.
 
-**Consequences:** The user sees "Generate with AI" as enabled, clicks it, and gets a network error 10 seconds later. The offline fallback is not presented when it should be. This is confusing and breaks the promise of "presets keep the app fully usable."
+**Why it happens:**
+"Airy," "minimal," "luxury," and "editorial" aesthetic prompts commonly elicit ultra-thin weights in the LLM because these aesthetics are genuinely associated with thin typography in high-end design. The LLM is aesthetically correct but practically inaccessible.
 
-**Prevention:**
-- Treat `navigator.onLine === false` as a definitive offline signal (it is reliable for "definitely offline").
-- Treat `navigator.onLine === true` as uncertain — the LLM call may still fail.
-- Handle LLM API errors gracefully with a clear message: "Couldn't reach the AI — here are your preset themes instead." Automatically surface presets on API failure.
-- Optionally: on app load, make a cheap health-check request (a short HEAD or minimal API call) to verify actual LLM reachability. Cache the result for 30 seconds.
+**How to avoid:**
+- Clamp the minimum allowed `fontWeight` in the Zod schema to 300: `z.number().int().min(300).max(900)`. This prevents 100 and 200 at schema validation time.
+- In the system prompt, add a guardrail: "fontWeight must be 300 or higher to maintain legibility."
+- If an "airy" aesthetic genuinely calls for lighter weights, allow weight 300 only if `fontSizeBase` is 18px or larger (large text has a more lenient contrast requirement under WCAG 1.4.3).
+- Post-generation: if `fontWeight < 300` and `fontSizeBase` is 16px or smaller, override to 300.
 
 **Warning signs:**
-- The entire offline UX is gated solely on `navigator.onLine`
-- No graceful degradation path when the LLM API returns a 5xx or timeout
+- Generated themes with "airy," "gossamer," "ethereal," or "luxury" prompts rendering body text that looks faint or washed out
+- `fontWeight` values of 100 or 200 appearing in generated themes
 
-**Phase:** Address in Phase: offline fallback / LLM integration
+**Phase to address:** v1.1 — Zod schema update (raise min to 300) + system prompt guardrail
 
 ---
 
-### Pitfall 8: Design Token Naming Inconsistency Across Theme System
+### Pitfall 9: Preset Themes Using System Fonts No Longer Matching Their Aesthetic
 
-**What goes wrong:** Early in development, token names are chosen ad hoc. By the time there are 5+ saved themes, names like `--primary`, `--brand`, `--accent`, `--highlight` coexist with no clear semantic distinction. The export format (CSS variables) includes names that conflict with Tailwind utility classes or shadcn defaults. When the component library uses `--primary` to mean "interactive element background" but the export names it `--brand-primary`, the mapping layer becomes a nest of special cases.
+**What goes wrong:**
+All six preset themes (slate, ember, frost, midnight, forest, rose) use the SHARED typography object: `fontFamilySans: "Inter, system-ui, sans-serif"`. These presets were designed with Inter as the typography. When v1.1 adds font intelligence to the schema, the presets will either (a) continue to use Inter (no change), or (b) be updated to use Google Fonts that match their aesthetic.
 
-**Why it happens:** Token naming is deferred as a "we'll figure it out later" decision. The LLM will invent its own token names if not constrained. Multiple schema iterations accumulate naming drift.
+If option (b) — updating presets to use specific Google Fonts — the presets now trigger Google Fonts network requests on every preset switch. If those fonts are not pre-loaded (e.g., not in `layout.tsx`'s `next/font` declarations), users switching to the Midnight preset will see a FOUF as Space Grotesk or Crimson Pro loads.
 
-**Consequences:** The CSS export feature produces variables that users can't drop into a real project without manual renaming. The mapping layer between LLM output and shadcn variables becomes increasingly fragile.
+If option (a) — leaving presets as-is — there's a visible quality gap between generated themes (which have distinctive fonts) and preset themes (which all look identical typographically). This makes presets feel second-class and undercuts the UX.
 
-**Prevention:**
-- Define the canonical token schema before writing the LLM prompt. Treat it as a contract: these exact names, no others.
-- Align token names with shadcn/ui defaults where possible (`--background`, `--foreground`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--radius`).
-- The LLM prompt should include the exact token list, not ask the model to invent names.
-- The JSON schema used for validation should mirror the token contract exactly — extra keys are an error.
+**Why it happens:**
+The SHARED object was a practical decision to avoid repetition in preset definitions. v1.1 adds font semantics that the shared object wasn't designed to carry.
+
+**How to avoid:**
+- Give each preset its own typography object in v1.1 with a distinctive font that matches its aesthetic (e.g., `midnight` gets `Crimson Pro` or `Space Grotesk`, `ember` gets `Lora` or `Raleway`).
+- For the fonts used by presets, add them to `layout.tsx`'s `next/font` declarations so they are pre-loaded at build time — no runtime FOUF.
+- The current system prompt's curated font list is the correct reference for assigning preset fonts. Match fonts from that list to preset aesthetics.
 
 **Warning signs:**
-- The LLM prompt says "generate a color palette" without specifying token names
-- Multiple themes in development with different key structures
-- A mapping function with more than 10 special cases
+- All preset themes render in Inter after v1.1 ships (typographic monotony)
+- Preset-to-generated theme switching shows a jarring font change in both directions
 
-**Phase:** Address in Phase: design token schema definition (must be resolved before LLM prompt is written)
+**Phase to address:** v1.1 — preset theme updates task
 
 ---
 
-### Pitfall 9: Dark Mode State and CSS Variable Injection Race
+### Pitfall 10: Google Fonts URL Case Sensitivity Causing Silent 400 Errors
 
-**What goes wrong:** The app supports light and dark variants of each theme. The dark mode state is stored separately from the theme. On load, both the theme CSS variables and the dark/light mode class need to be applied to the document root. If these are applied in separate React effects, there is a render between them where one is applied and the other isn't — producing a briefly incorrect combined state (e.g., light-mode colors with a dark-mode class, or vice versa).
+**What goes wrong:**
+The Google Fonts CSS2 API is case-sensitive on font family names. `"space grotesk"` returns a 400 error; `"Space Grotesk"` works. The LLM may output font names in various cases depending on how the prompt presents them. If the LLM outputs `"space grotesk, sans-serif"` (lowercase), `loadGoogleFont()` passes this to `encodeURIComponent()` and constructs an invalid URL. The `<link>` element is created and appended but loads nothing. The browser uses the generic fallback silently.
 
-**Why it happens:** Dark mode toggle and theme selection are often implemented as separate state slices with separate `useEffect` calls. React batches state updates but not DOM mutations in separate effects.
+**Why it happens:**
+The LLM is generating text — it may lowercase font names based on sentence position, pattern matching, or inconsistency in training data. The injector does not normalize the font name case before constructing the URL.
 
-**Consequences:** A subtle, intermittent flash of the wrong theme/dark-mode combination on load. Most noticeable on hard reload or when switching themes while dark mode is active.
-
-**Prevention:**
-- Apply both the theme CSS variables and the dark/light class in a single synchronous blocking script in `<head>` (same pattern as FOUC prevention above). Read both values from localStorage and apply atomically before first paint.
-- In the React app, treat the "apply theme to DOM" operation as a single side effect that sets all relevant root attributes/classes at once.
-- Store theme and dark mode preference together in a single localStorage key to simplify the blocking script.
+**How to avoid:**
+- Normalize font family names to Title Case before constructing the Google Fonts URL. Split on spaces, capitalize each word, rejoin.
+- Test the URL directly in a browser during development to verify the Google Fonts response before trusting the `<link>` injection.
+- In the system prompt, the curated font list already presents names in correct Title Case — the LLM should follow this format. But add a normalization step in the injector as defense-in-depth.
 
 **Warning signs:**
-- Dark mode and theme selection implemented as entirely separate React contexts with separate storage keys
-- No blocking script in `<head>` for initial application
+- Font names in generated themes appearing in lowercase
+- The Google Fonts URL in Network tab showing lowercase font names returning 400
 
-**Phase:** Address in Phase: theme application / dark mode integration
+**Phase to address:** v1.1 — injector hardening (trivial fix, add to checklist)
 
 ---
 
-### Pitfall 10: Over-Engineered Example Pages Become a Maintenance Burden
+### Pitfall 11: Requesting Weight Ranges That Trigger Google Fonts Variant Fallback
 
-**What goes wrong:** The example pages (landing page, admin panel, tables page, cards page) are built with real-world complexity — responsive layouts, interactive states, data tables with sorting, modals, animations. Every time a new token is added to the theme schema, or a component library version is updated, all four pages need auditing. Testing theme application requires checking 40+ distinct UI patterns.
+**What goes wrong:**
+The injector requests `wght@300;400;500;600;700;800;900` for every font. For fonts that are variable (e.g., `Inter`, `Space Grotesk`), this works correctly — the variable font covers the full range. For static fonts (e.g., `Lora`, `Oswald`), Google Fonts serves separate `@font-face` blocks only for weights the font actually has. Weights not available are silently omitted from the CSS response.
 
-**Why it happens:** The instinct is to make example pages as realistic as possible to prove the theme works. Realistic pages are complex, and complexity multiplies maintenance cost.
+This is not a breakage (see Pitfall 2) but it does mean the font payload is larger than necessary when many weights are requested but few are available.
 
-**Consequences:** Adding a new token type (e.g., adding `--chart-1` through `--chart-5`) requires touching all four pages. The example pages drift from the theme schema. Bugs are hard to isolate because the page is too complex.
-
-**Prevention:**
-- Build example pages as "component showcases" not real applications. Each page surfaces a specific set of design tokens through representative components — not a working feature.
-- Establish a clear mapping: which tokens are exercised by which page. Landing page = marketing tokens (primary, accent, hero typography). Admin = muted tones, tables, forms. Cards = surfaces, shadows, border-radius.
-- Keep example pages as thin wrappers around component library primitives — no custom business logic, no real data fetching. Static, declarative.
-- Design the component surface area before building the pages, so you know exactly which shadcn components to include.
+**How to avoid:**
+- Request only the weights actually used by the theme tokens. The theme specifies `fontWeight` and `fontWeightBold` — request only those two (plus optionally `400` as a safe baseline). The injector can construct `wght@${fontWeight};${fontWeightBold}` dynamically.
+- For mono fonts, the token only uses `fontWeight: 400` and `fontWeightBold: 700` — request `wght@400;700` rather than the current `400;500;700`.
 
 **Warning signs:**
-- Example pages have state, API calls, or complex interactivity
-- It takes more than an hour to update all example pages when the token schema changes
-- Different example pages use the same token categories (redundant coverage)
+- Network tab showing large CSS payloads from Google Fonts with many unused `@font-face` blocks
+- Users on slow connections waiting for font requests that load weights never used by the theme
 
-**Phase:** Address in Phase: example page design
-
----
-
-### Pitfall 11: localStorage Theme Storage Hits Size Limits with Many Saved Themes
-
-**What goes wrong:** Each saved theme stores a full design token object (30–60 key/value pairs) plus metadata (name, prompt, timestamp, optional preview image). At 50–100 saved themes, the localStorage footprint is still small (well under 5MB). But if preview thumbnails (base64 screenshots or palette swatches as data URIs) are stored alongside the theme object, size grows rapidly. A single 200x200 base64 PNG swatch is 30–50KB. At 100 themes, that's 3–5MB — hitting localStorage limits on some browsers (5MB cap) and causing silent write failures.
-
-**Why it happens:** Storing a visual preview alongside the theme feels natural and avoids regenerating previews. Base64 encoding is easy. The size issue only appears after accumulation.
-
-**Consequences:** `localStorage.setItem` throws a `QuotaExceededError` (which many implementations silently swallow), and the most recently saved theme is lost without the user knowing.
-
-**Prevention:**
-- Never store base64 image data in localStorage alongside theme objects. Generate previews dynamically from the token values (CSS gradients / color swatches computed from the stored token data).
-- Store only serializable token values and metadata. Enforce a max serialized size per theme (e.g., warn if any single theme entry exceeds 5KB).
-- Wrap all `localStorage.setItem` calls in try/catch and surface quota errors with a user-visible message: "Storage is full — consider deleting old themes."
-- For the personal use case, 50 themes is generous — consider a soft cap with a warning at 30.
-
-**Warning signs:**
-- Theme objects include `previewImage` or `thumbnail` fields
-- `localStorage.setItem` calls without error handling
-- No cap or warning on the number of saved themes
-
-**Phase:** Address in Phase: theme persistence / saved themes
+**Phase to address:** v1.1 — injector optimization (secondary concern, do after core loading works)
 
 ---
 
-### Pitfall 12: Zod Schema Drift from LLM Prompt Contract
+## Technical Debt Patterns
 
-**What goes wrong:** The Zod schema used to validate the LLM's JSON output and the token names listed in the LLM prompt are maintained separately. Over iterations, the LLM prompt is updated to add a new token (`--ring-offset`) but the Zod schema isn't, or vice versa. The result: valid LLM output fails Zod validation, or Zod accepts output missing a required token that the UI depends on.
-
-**Why it happens:** The prompt is a string (or template), the schema is code. They live in different files and are edited independently. No automated enforcement of their relationship.
-
-**Consequences:** Intermittent generation failures that are hard to reproduce. Themes missing tokens render broken components (e.g., `--ring` is undefined so focus rings disappear).
-
-**Prevention:**
-- Define the canonical token list as a single source of truth (a TypeScript const or enum). Generate both the Zod schema and the LLM prompt's token list from this single source.
-- If maintaining them separately, add a CI/unit test that extracts token names from the Zod schema and verifies they match the token list in the prompt template.
-- Keep the prompt template in a `.ts` file (not a `.txt` or `.md`), colocated with the schema, making divergence visible in code review.
-
-**Warning signs:**
-- The LLM prompt is a long string in a separate markdown or text file
-- The Zod schema and the prompt were last edited at different times
-- There is no test covering the relationship between prompt and schema
-
-**Phase:** Address in Phase: LLM integration / schema design
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Requesting all weights (300–900) for every font | Simpler injector code | Larger CSS payload; non-variable fonts serve empty blocks for missing weights | MVP only — replace with per-theme weight request |
+| No font catalog validation (trusting system prompt allow-list) | No build-time data dependency | Occasional hallucinated font names reach production | Acceptable until user reports accumulate — add validation in v1.2 |
+| Setting `--font-sans` on `body` rather than `:root` | Overrides `next/font` class without explicit `!important` | Subtle specificity dependency; breaks if `next/font` changes its injection point | Acceptable — document the dependency clearly |
+| All presets sharing one SHARED typography object | Less code, consistent fallback | Typographic monotony across presets in v1.1 | Never for v1.1 — give each preset its own font |
+| Google Fonts loaded at runtime via `<link>` (vs `next/font` at build) | Required for dynamic LLM-driven font selection | GDPR exposure; FOUF on first load | Acceptable for personal tool; reconsider if app goes public |
 
 ---
 
-## Minor Pitfalls
+## Integration Gotchas
 
-Annoyances that add hours of debugging but don't block features.
-
----
-
-### Pitfall 13: Tailwind Purging Generated CSS Variable Names
-
-**What goes wrong:** When CSS variable names are constructed dynamically in JavaScript (e.g., `document.documentElement.style.setProperty('--' + tokenName, value)`), Tailwind's JIT/purge has no issue because Tailwind doesn't manage these variables. However, if utility classes are generated dynamically based on token names (e.g., `bg-[var(--primary)]`), Tailwind's content scanning won't find these dynamically assembled class strings and will purge them from the production bundle.
-
-**Prevention:** Never dynamically assemble Tailwind utility class strings. Use CSS variable injection via `style.setProperty` only — do not pass token names into Tailwind class templates. Theming works through CSS variables, not through dynamic Tailwind classes.
-
-**Warning signs:** Styles that work in dev (JIT on-demand) but vanish in production builds.
-
-**Phase:** Address in Phase: component library integration
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Google Fonts CSS2 API | Requesting unsupported weights causes client-side confusion (browser renders wrong weight) | Validate weights against font catalog; request only available/needed weights |
+| Google Fonts CSS2 API | Font name case mismatch returns 400 silently | Normalize font names to Title Case before URL construction |
+| `next/font` + dynamic injection | Assuming `next/font` variable is overridable by CSS class changes | Override via inline style on `body` (already done) or on `:root` |
+| Zod schema extension | Adding required fields breaks old localStorage data | Use `.optional()` for new fields; add migration in `loadPersistedData()` |
+| shadcn/ui `--font-sans` | Overriding the variable at the wrong DOM level causes inconsistent inheritance | Set on `body` via inline style for dynamic fonts; set on `:root` for color tokens |
+| Google Fonts privacy | `<link>` tag sends user IP to Google servers | Acceptable for personal tool; use `next/font/google` for self-hosting if app goes public |
 
 ---
 
-### Pitfall 14: LLM Retry Logic Generating Duplicate Saved Themes
+## Performance Traps
 
-**What goes wrong:** The user clicks "Generate," the LLM call succeeds, but the UI shows an error (e.g., due to a JSON parse error in the response handler). The user clicks "Generate" again. Two nearly identical themes are saved without the user realizing the first save happened.
-
-**Prevention:** Separate the LLM call (which may succeed) from the UI confirmation (which should be explicit). Only save a theme to localStorage on explicit user action ("Save this theme"), not automatically on generation. Auto-generation-then-auto-save creates duplicates when retries happen.
-
-**Phase:** Address in Phase: theme generation UX
-
----
-
-### Pitfall 15: CSS Custom Property Inheritance Causing Unexpected Token Bleed
-
-**What goes wrong:** CSS custom properties (variables) are inherited by all descendants of the element they're set on. If theme variables are applied to `:root`, they affect every element including third-party embedded components (e.g., a date picker, a code syntax highlighter) that happen to use the same variable names (`--primary`, `--background`). The embedded component's styling is overridden unexpectedly.
-
-**Prevention:** For the personal tool scope, this is unlikely to cause real issues. However, if adding third-party widgets, scope the theme variable application to a container element rather than `:root` if conflicts are observed. For shadcn/ui, applying to `:root` is the correct and expected pattern — the risk is with non-shadcn components.
-
-**Phase:** Minor — note in Phase: component library integration
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Injecting a new Google Fonts `<link>` on every theme switch | Font FOUF on every switch; repeated network requests | Check `link.href !== url` before updating (already in injector) | Every theme switch without the href check |
+| Requesting 7 weights per font for all fonts in the allow-list | Large CSS payload (~10KB per font instead of ~2KB) | Request only `fontWeight` and `fontWeightBold` values from the token | Always noticeable on mobile/slow connections |
+| Loading Google Fonts for both sans and mono on every `applyTheme()` call | Duplicate network requests if the font hasn't changed | Cache last-loaded font name per link ID (already mitigated by `link.href !== url` check) | Not a problem unless injector guard is removed |
 
 ---
 
-## Phase-Specific Warnings
+## "Looks Done But Isn't" Checklist
 
-| Phase Topic | Likely Pitfall | Mitigation |
-|-------------|---------------|------------|
-| LLM prompt design | Inventing token names / color formats | Define token schema first; include exact names and format in prompt |
-| LLM integration / API route | Vercel timeout on 10s Hobby plan | Use Edge Runtime + streaming from the start |
-| Image upload handling | 4.5MB Vercel body limit with base64 | Client-side resize + size validation before upload |
-| Design token schema | Naming drift between prompt and Zod schema | Single source of truth for token names |
-| CSS variable injection | FOUC on page load / reload | Blocking `<head>` script reading localStorage |
-| shadcn/ui integration | HSL channel format vs full color values | Validate format post-parse; convert programmatically from hex |
-| Dark mode | Race between theme + dark mode class on load | Apply both atomically in the blocking script |
-| Color generation | Contrast ratio violations | Post-generation contrast check before UI application |
-| Example pages | Over-engineering / maintenance burden | Component showcase, not working applications |
-| Theme persistence | localStorage quota exceeded with previews | No base64 images in storage; soft theme count cap |
-| Offline detection | `navigator.onLine` false positives | Degrade gracefully on API error, not just on `false` flag |
-| State management | Duplicate themes from retry | Manual save only; never auto-save on generation |
+- [ ] **Font validation:** Font loads correctly in dev (where the allow-list is effective) — verify by intentionally using a hallucinated name and confirming the fallback fires
+- [ ] **Weight availability:** Theme renders correctly at the specified `fontWeight` — verify with a font that doesn't have all weights (e.g., `Cormorant Garamond` at weight 800)
+- [ ] **Preset fonts:** All six presets have distinct fonts assigned, not just SHARED → Inter — verify by switching between presets in the UI
+- [ ] **Schema migration:** Saved themes from v1.0 still load and apply correctly after schema extension — verify by saving a theme, deploying the new schema, and reloading
+- [ ] **Hydration warning suppression:** No hydration warnings in dev console after `--font-sans` injection — verify with `suppressHydrationWarning` on `<body>`
+- [ ] **WCAG weight floor:** No generated theme uses `fontWeight < 300` — verify by prompting for "ultra-airy" or "gossamer" theme and confirming clamping fires
+
+---
+
+## Recovery Strategies
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| LLM hallucinated font names in production | LOW | Add font catalog validation; deploy fix; no data migration needed |
+| Schema migration broke saved themes | MEDIUM | Write migration in `loadPersistedData()`; deploy; old data transforms on next load |
+| FOUF on preset switch (fonts not pre-loaded) | LOW | Add affected fonts to `layout.tsx` `next/font` declarations; deploy |
+| Font weight too thin (`fontWeight: 100`) reached UI | LOW | Raise Zod schema min to 300; redeploy; no stored data affected (fontWeight is not persisted separately) |
+| Google Fonts 400 errors silently degrading to generic font | LOW | Add font name normalization (Title Case) + catalog check; deploy |
+
+---
+
+## Pitfall-to-Phase Mapping
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| LLM hallucinating font names | v1.1 — schema + validation task | Prompt with known-bad font name; confirm fallback fires, not silent degradation |
+| Weight variants not available for chosen font | v1.1 — injector + system prompt update | Test `Cormorant Garamond` at weight 800; confirm no faux-bold artifact |
+| `next/font` vs. injector CSS variable conflict | v1.1 — injector + layout.tsx | Check DevTools for correct `--font-sans` value at `body` level; no hydration warning |
+| Schema extension breaking saved themes | v1.1 — schema task (first change) | Save a theme pre-migration; confirm it loads post-schema-change |
+| FOUF on theme font switch | v1.1 — injector loading strategy | Switch themes on throttled network; measure visible blank/fallback period |
+| `body` vs. `:root` scoping for font variables | v1.1 — injector review | Verify `getComputedStyle(document.documentElement)` returns correct font value |
+| Google Fonts GDPR exposure | Document now; v2.0 if app goes public | Confirm no `fonts.googleapis.com` requests if self-hosting is added |
+| Font weight < 300 in generated themes | v1.1 — Zod schema (min: 300) | Prompt for "airy/ethereal" theme; confirm `fontWeight >= 300` in output |
+| Preset themes using Inter after v1.1 | v1.1 — preset update task | All six presets render with distinct fonts in the theme browser |
+| Font name case mismatch (400 error) | v1.1 — injector normalization | Test with lowercase font name; confirm Title Case normalization fires |
 
 ---
 
 ## Sources
 
-- shadcn/ui theming documentation (CSS variable convention: HSL channel format) — MEDIUM confidence (training data, August 2025 cutoff)
-- Vercel serverless function limits (4.5MB body, 10s Hobby timeout, 60s Pro timeout) — MEDIUM confidence (training data; verify current limits at vercel.com/docs)
-- WCAG contrast ratio requirements (4.5:1 normal text, 3:1 large text) — HIGH confidence (stable specification)
-- `navigator.onLine` reliability limitations — HIGH confidence (well-documented browser behavior)
-- localStorage quota (5MB typical browser limit, `QuotaExceededError`) — HIGH confidence (stable browser behavior)
-- Base64 encoding overhead (~33% size increase) — HIGH confidence (mathematical property)
-- CSS custom property inheritance behavior — HIGH confidence (CSS specification)
-- Tailwind JIT purge behavior with dynamic class strings — HIGH confidence (well-documented Tailwind behavior)
-- Anthropic/OpenAI structured output limitations — MEDIUM confidence (training data; behavior may have improved post-August 2025)
+- Google Fonts CSS2 API documentation — font name case sensitivity, weight request syntax, 400 error behavior: https://developers.google.com/fonts/docs/css2 — HIGH confidence (official docs)
+- Google Fonts troubleshooting guide — missing font families, invalid weight requests: https://developers.google.com/fonts/docs/troubleshooting — HIGH confidence (official docs)
+- Google Fonts Developer API — font catalog with variant metadata: https://developers.google.com/fonts/docs/developer_api — HIGH confidence (official docs)
+- WCAG 2.1 SC 1.4.3 Contrast (Minimum) — thin font weight warnings: https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html — HIGH confidence (W3C specification)
+- WCAG 3 font characteristics contrast method — explicit thin-stroke guidance: https://www.w3.org/WAI/GL/WCAG3/2020/methods/font-characteristics-contrast/ — HIGH confidence (W3C draft)
+- WebAIM Typefaces and Fonts — practical weight legibility guidance: https://webaim.org/techniques/fonts/ — HIGH confidence (authoritative accessibility reference)
+- Next.js font optimization documentation — `next/font/google` self-hosting, GDPR, FOUC: https://nextjs.org/docs/app/getting-started/fonts — HIGH confidence (official docs)
+- Next.js FOUC discussion — dynamic font injection and hydration mismatch patterns: https://github.com/vercel/next.js/discussions/62912 — MEDIUM confidence (community discussion, multiple verified)
+- Google Fonts GDPR compliance — Munich ruling, IP transfer, `next/font` as mitigation: https://usercentrics.com/knowledge-hub/google-fonts-gdpr-compliant/ — MEDIUM confidence (legal analysis, verify with counsel for any public deployment)
+- shadcn/ui font management — CSS variable injection point (`html` vs `body`): https://deepwiki.com/shadcn-ui/ui/7.3-font-management — MEDIUM confidence (third-party analysis)
+- Existing codebase analysis — `src/lib/injector.ts`, `src/lib/tokens/schema.ts`, `src/app/layout.tsx`, `src/lib/themes/presets.ts`, `src/app/api/generate/route.ts` — HIGH confidence (direct code inspection)
 
-**Verification note:** External research tools (WebSearch, WebFetch) were unavailable during this research session. All findings are based on training knowledge. Critical claims about Vercel limits, shadcn/ui variable conventions, and LLM API behavior should be verified against current official documentation before implementation.
+---
+*Pitfalls research for: Typography Intelligence in Moodboard Studio v1.1*
+*Researched: 2026-03-27*

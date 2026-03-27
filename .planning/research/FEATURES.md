@@ -1,129 +1,308 @@
-# Feature Landscape
+# Feature Research: Typography Intelligence (v1.1)
 
-**Domain:** UI Moodboard / Theme Generator Web App
-**Researched:** 2026-03-17
-**Confidence note:** Based on training knowledge of tools named in research prompt (Coolors, Realtime Colors, UI Colors, Doppler, Radix Themes, shadcn/ui themes, Storybook themes, Supernova, Specify, Style Dictionary) — all observed prior to August 2025 knowledge cutoff. No live web verification was possible (external tools blocked). Confidence: MEDIUM overall.
+**Domain:** LLM-driven font selection for a UI theme generator (Google Fonts, aesthetic reasoning)
+**Researched:** 2026-03-27
+**Confidence:** MEDIUM-HIGH (font taxonomy from multiple verified sources; LLM prompt strategy from training knowledge + limited direct examples; accessibility rules from W3C/WCAG sources)
 
 ---
 
-## Table Stakes
+## Feature Landscape
 
-Features users expect. Missing = product feels incomplete or unusable.
+### Table Stakes (Users Expect These)
+
+Features users assume exist given the milestone goal. Missing these = the feature feels half-baked.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Text prompt input for theme generation | Core value proposition; all modern AI-first tools offer it | Low | Simple textarea with submit — complexity is in the LLM call, not the UI |
-| Live preview that updates instantly | Coolors, Realtime Colors, Radix Themes configurator all do this; users now expect zero-lag feedback | Medium | Requires CSS variable injection at runtime; debounce LLM calls |
-| Color palette display (primary, secondary, accent, neutral, surface, destructive) | Every theme tool shows colors as swatches with hex values | Low | 6–8 semantic roles minimum; Radix/shadcn model is the reference |
-| Apply theme to at least one real component layout | Realtime Colors shows typography+buttons+cards; shadcn themes page shows a full component gallery | Medium | Even a single realistic page beats an abstract swatch grid |
-| Copy/export CSS variables | shadcn themes page has direct "Copy code" for :root CSS variables; Coolors has hex export; users expect to take output somewhere | Low | One-click copy of a CSS :root block; no file download required at minimum |
-| Preset themes as starting points / fallback | Every tool has baked-in examples (Coolors palettes, shadcn built-in themes, Radix accent colors). Users arriving cold need something to explore | Low | 6–12 curated presets; also satisfies offline fallback requirement |
-| Keyboard shortcut for regenerate | Coolors made spacebar-to-generate iconic; it's now a genre convention | Low | Single keybind (Space or Enter); extremely low effort, high perceived polish |
-| Undo/redo or "previous result" navigation | Users generating repeatedly want to go back to something they liked | Low | Keep a short history (last 10 generations) in memory/localStorage |
-| Save named themes to local storage | Users want to keep results without signing up; shadcn lets you copy code, Coolors has URL-based palettes | Low | localStorage is sufficient for a personal tool; no backend required |
-| Dark / light mode for the preview canvas | Every design tool previews both; a theme that only looks good in one mode is incomplete | Medium | Toggle between dark/light preview context; token set must cover both |
+| LLM selects serif vs sans-serif based on aesthetic | Core v1.1 goal; without this the LLM is just picking colors while ignoring half the visual system | LOW | Add to `typographySchema`: `fontType: z.enum(["serif", "sans-serif", "monospace"])` |
+| LLM outputs a specific Google Fonts family name for headings | Users expect named fonts they can reference and reuse; "serif font" is not actionable | LOW | Schema field: `headingFontFamily: z.string()` with Google Fonts name exactly |
+| LLM outputs a specific Google Fonts family name for body text | Same as above — generic font stacks were fine for v1.0 but are not for v1.1 | LOW | Schema field: `bodyFontFamily: z.string()` — must be a real Google Fonts name |
+| App dynamically loads selected Google Fonts at runtime | A font name in tokens is useless unless it actually renders; dynamic loading is the delivery mechanism | MEDIUM | Google Fonts CSS API v2: `https://fonts.googleapis.com/css2?family=Name:wght@400;700` — insert `<link>` into `<head>` |
+| LLM selects font weights appropriate to the aesthetic | Weight alone conveys massive amounts of mood; "airy" at weight 800 is incoherent | LOW | Schema fields: `headingFontWeight: z.number().int()` and `bodyFontWeight: z.number().int()` with enum-style constraints |
+| Minimum readable body weight enforced (no sub-300 for body) | Weights 100-200 are nearly illegible for body text; violates WCAG spirit even if not letter | LOW | Zod validation: body weight min 300; heading weight min 300 (100-200 only acceptable for decorative display) |
+| Fallback font stack in CSS if Google Fonts fails to load | Network errors are real; font flash/FOUT without fallback looks broken | LOW | Always append system fallback: `"Playfair Display", Georgia, serif` or `"Inter", system-ui, sans-serif` |
 
----
+### Differentiators (Competitive Advantage)
 
-## Differentiators
-
-Features that set this product apart. Not universally expected, but meaningfully valued.
+Features that go beyond the basic requirement and make the typography feel intentional and intelligent.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Image upload as theme seed | Coolors has image palette extraction; GPT-4o/Claude vision can extract mood + palette + typography feel from a reference image — richer than color-only extraction | High | Requires multimodal LLM call; image preprocessing (resize before sending); shows strong "moodboard" identity |
-| Multiple example page layouts as preview canvases | Most tools show component galleries; showing a full landing page, an admin panel, a data-heavy table page, and a card grid gives users a realistic feel per page type | High | This is the core differentiator per PROJECT.md; landing + admin + tables + cards = 4 canvases |
-| Typography token generation (font pairing, size scale, weight) | Coolors is color-only; Realtime Colors adds fonts; having LLM suggest a full typographic system alongside colors is rare | Medium | Requires font loading (Google Fonts API) + LLM-chosen pairings |
-| Motion/feel tokens (easing curves, transition duration, animation personality) | Virtually no consumer theme tool generates motion tokens; Supernova/Specify handle it for enterprise but not in a generative UX | High | Low-risk to scope minimally: just easing + duration; can be applied to micro-interactions on preview components |
-| Shape + spacing tokens (border-radius scale, component density) | Radix Themes configurator has a radius slider; shadcn has "Default/New York" style variants; LLM-driven radius + density is rare | Medium | Map to 3–4 density presets (compact/default/relaxed) + radius scale (none/sm/md/lg/full) |
-| Prompt history as browsable timeline | Users treat AI generation as exploration; seeing past prompts + their visual result as a timeline feels like a sketchbook | Medium | localStorage-persisted list; thumbnail or color swatch per entry; click to restore |
-| One-click Tailwind config export | shadcn themes output CSS variables; Tailwind users want `extend.colors` + font config in tailwind.config.js format; uncommon in free tools | Medium | JSON → Tailwind config template; purely client-side transform |
-| Style Dictionary JSON export | Enterprise/workflow users want tokens in platform-neutral format; Style Dictionary is the open standard | Medium | Well-defined schema; client-side only; enables downstream Figma tokens import |
-| "Explain this theme" narrative | LLM generates a short paragraph describing the mood and intent of the generated theme — helps users articulate why they liked it | Low | Single additional LLM call or include in the same generation response |
-| Shareable URL encoding theme | Coolors uses URL hash encoding for palettes; encoding a full design token set in a URL query param lets users share without a backend | Medium | Token set → base64/compressed JSON in URL; must stay under ~2KB limit or use a shortener |
+| Italic heading style as LLM output | Some aesthetics (editorial, romantic, fashion) use italic as the default heading style, not as emphasis — this is a strong differentiator and visually striking | LOW | Schema field: `headingFontStyle: z.enum(["normal", "italic"])`. Fonts with strong italics: Playfair Display, Cormorant Garamond, Lora, Fraunces |
+| Aesthetic taxonomy baked into system prompt | Rather than asking the LLM to "pick a font," give it a curated map of aesthetics → font families. This improves reliability dramatically by constraining hallucination to a known-good list | MEDIUM | Include the taxonomy table (see below) directly in the LLM system prompt |
+| LLM explains font choice in theme narrative | "I chose Cormorant Garamond for its high-contrast strokes which reinforce the luxury editorial feel you described" — this helps users learn and trust the output | LOW | Already deferred as a differentiator in the original FEATURES.md; typography reasoning makes it more valuable |
+| Preset themes updated with real Google Fonts | Presets currently use generic font stacks. Updating them with named, aesthetically-matched Google Fonts makes the fallback/offline experience match the LLM quality | LOW | Requires updating preset data objects — no new features, just data work |
+| Chain-of-thought font reasoning in LLM call | Asking the LLM to reason step-by-step ("First I identify the aesthetic family, then I select a heading font that fits, then I select a complementary body font") before committing to structured output improves pair quality | LOW | A scratchpad field in the LLM prompt before the structured JSON output; or a `<thinking>` preamble if using extended thinking |
+
+### Anti-Features (Commonly Requested, Often Problematic)
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Open-ended free text font name (no validation) | "Let the LLM pick anything" seems maximally flexible | LLMs hallucinate non-existent font names regularly (e.g. "Garamond Pro Variable" does not exist on Google Fonts). A hallucinated name silently falls back to browser default, which looks like a bug | Provide a curated allowlist of ~40-60 real Google Fonts names in the system prompt; validate against this list at runtime and fall back to a sensible default per aesthetic if validation fails |
+| Weight 100 or 200 for body text | "Thin is elegant" — true for headings/display | At body sizes (14-16px), weights below 300 fail legibility for most users; WCAG guidance explicitly warns against ultra-thin body fonts | Allow 100-200 only for `headingFontWeight` when the heading size is >= 32px; enforce minimum 300 for `bodyFontWeight` |
+| Three or more font families | "More variety = more expressive" | Three typefaces almost always fight each other; the visual system becomes incoherent. Even professional designers rarely go above two in a UI | Two families maximum: one for headings, one for body. Monospace is acceptable as a third only for code blocks, and is out of scope for v1.1 |
+| Custom font upload / self-hosted fonts | "I want to use my brand font" | Out of project scope (personal tool, Google Fonts constraint). Also creates font file hosting and licensing complexity | Document that the tool is Google Fonts only; the CSS variable export lets users swap font names post-export |
+| Per-component font overrides | "The button font should be different from body" | Adds a new layer of token schema complexity for marginal visual benefit; the heading/body split already covers 95% of the hierarchy | Global heading + body split is sufficient for v1.1 |
 
 ---
 
-## Anti-Features
+## Font Taxonomy for LLM System Prompt
 
-Features to explicitly NOT build for this project.
+This is the core reference the LLM should use when selecting fonts. Include this table verbatim (or a condensed version) in the system prompt.
 
-| Anti-Feature | Why Avoid | What to Do Instead |
-|--------------|-----------|-------------------|
-| User authentication / accounts | Solo personal tool; adds backend complexity, auth flows, session management for no benefit | localStorage for all persistence |
-| Real-time multiplayer / collaboration | Not in scope; adds WebSockets, conflict resolution, user identity for a solo tool | Ignore entirely |
-| Custom component upload | Requires a sandboxed component renderer (iframe + dynamic import), security review, massive scope creep | Use a fixed public design system (shadcn/ui) as the preview surface |
-| A/B comparison of two themes side-by-side | Adds layout complexity; history navigation achieves 80% of the value more simply | History timeline with click-to-restore is sufficient |
-| Figma plugin integration | Separate distribution surface (Figma plugin API), different deploy model, out of scope | Export JSON that users can manually import via Figma Tokens plugin |
-| Monetization tier / paywall | Personal tool; adds payment flow complexity | Build as completely free personal tool |
-| Component-level token overrides | Granular per-component theming (e.g., card border-radius independent of global radius) goes deep into design token architecture | Global token scales only; per-component overrides deferred indefinitely |
-| WCAG contrast checker / accessibility auditing | Valuable but a separate tool category; adds significant domain complexity | Ensure generated palettes use readable contrast by default via LLM prompt instruction |
-| Native mobile app (iOS/Android) | Web-only per constraints; unnecessary duplication | PWA-level offline support via service worker if desired |
-| Version history with diffs | Full token diff visualization across saves is complex; a sketchbook-style prompt history serves the need | Ordered history list with restore is sufficient |
+**Verification note:** All fonts below were verified as real Google Fonts names via fonts.google.com search results. Confidence HIGH for the well-known entries (Playfair Display, Inter, etc.); MEDIUM for newer additions (Instrument Serif, Fraunces) which appeared in 2024-2025 Google Fonts releases.
+
+### Aesthetic Category → Font Mapping
+
+| Aesthetic / Mood | Heading Font | Body Font | Heading Type | Rationale |
+|-----------------|--------------|-----------|--------------|-----------|
+| Luxury / Fashion / High-end editorial | Cormorant Garamond | DM Sans | Serif (high-contrast) | Cormorant's extreme thick-thin contrast reads as fashion/editorial; DM Sans is neutral enough to not compete |
+| Romantic / Soft editorial | Playfair Display | Lora | Serif | Playfair's dramatic italic and swash forms feel romantic; Lora's calligraphic warmth works well as body |
+| Classic editorial / Magazine | Playfair Display | Inter | Serif | Playfair heading with neutral Inter body is the "quintessential editorial pairing" — well-established pattern |
+| Literary / Academic / Book-like | EB Garamond | Merriweather | Serif | EB Garamond is the canonical Google Fonts old-style serif; Merriweather is screen-optimized for long reading |
+| Modern / Geometric minimalist | DM Sans | Inter | Sans-serif | Both humanist geometric; DM Sans has slightly more personality in headings; Inter excels for body readability |
+| Corporate / Professional / SaaS | Inter | Inter | Sans-serif | Inter was designed for interfaces; using it for both with weight contrast (700 heading / 400 body) is the industry default |
+| Friendly / Approachable / Consumer app | Poppins | Open Sans | Sans-serif | Poppins's rounded geometry reads as friendly; Open Sans is the gold standard for accessible body text |
+| Bauhaus / Geometric / Constructivist | Bebas Neue | Work Sans | Sans-serif (condensed) | Bebas Neue is purely uppercase condensed, very Bauhaus; Work Sans handles mixed-case body |
+| Brutalist / Raw / High-impact | Space Grotesk | Space Grotesk | Sans-serif (grotesque) | Space Grotesk's quirky grotesque details read as intentionally raw; consistent family for brutalist coherence |
+| Neobrutalist / Bold / Playful | Syne | Outfit | Sans-serif | Syne is a contemporary grotesque with character; Outfit is clean and readable for body |
+| Technical / Monospace-adjacent / Dev | Space Grotesk | Fira Sans | Sans-serif (technical) | Space Grotesk's technical personality; Fira Sans was designed by Mozilla for tech contexts |
+| Scandi / Nordic / Refined minimalist | Outfit | Manrope | Sans-serif | Outfit's clean geometry reads as Scandinavian; Manrope's subtle geometric personality complements it |
+| Dark / Gothic / Atmospheric | Fraunces | Merriweather | Serif (ornate variable) | Fraunces has optical-size variable axis and deliberately quirky "wonky" features that read as atmospheric; Merriweather is legible at body |
+| Art Deco / 1920s / Glamour | Marcellus | DM Sans | Serif (inscribed) | Marcellus's chiseled inscribed letterforms are directly Art Deco; DM Sans provides contrast |
+| Organic / Handcrafted / Artisan | Lora | Lora | Serif (calligraphic) | Lora's brushstroke origins give it an organic, handmade quality throughout |
+| Retro / Vintage / Warm nostalgia | Playfair Display | Libre Baskerville | Serif | Playfair with a vintage Baskerville revival body pairs warm nostalgia with legibility |
+| Airy / Ethereal / Spa / Wellness | Cormorant Garamond | Lora | Serif (delicate) | Cormorant at light weight (300) is among the most delicate readable serifs available on Google Fonts |
+| Bold / Athletic / High-energy | Big Shoulders Display | Work Sans | Sans-serif (condensed bold) | Big Shoulders Display is an extremely condensed high-impact sans; Work Sans handles body |
+| Futuristic / Sci-fi / Tech | Space Grotesk | Inter | Sans-serif (geometric) | Space Grotesk's technical quirkiness reads as futuristic; Inter for accessible body |
+
+### Weight-to-Aesthetic Mapping
+
+This mapping guides `headingFontWeight` and `bodyFontWeight` selection.
+
+| Aesthetic Feel | Heading Weight | Body Weight | Rationale |
+|---------------|----------------|-------------|-----------|
+| Airy / Ethereal / Delicate | 300 | 300 | Ultra-light weights only work at large heading sizes; 300 is the minimum for body legibility |
+| Elegant / Refined / Editorial | 400-500 | 400 | Regular weight headings at large sizes read as sophisticated, not timid |
+| Neutral / Corporate / Clean | 600-700 | 400 | Semibold/bold headings create hierarchy without aggression |
+| Confident / Modern / Brand | 700 | 400 | Bold heading, regular body — the standard web pairing |
+| Bold / Energetic / Athletic | 700-800 | 500 | Extra bold heading with medium body maintains impact at all sizes |
+| Brutalist / Raw / Maximum impact | 800-900 | 400 | Black weight headings are defining brutalist signals |
+
+---
+
+## LLM Prompt Strategy
+
+### Core Approach: Taxonomy + Chain-of-Thought Before Structured Output
+
+The most reliable pattern is to give the LLM:
+1. A curated taxonomy of aesthetics → font pairings (the table above, condensed)
+2. A reasoning step before the JSON output
+3. Strict schema constraints so the structured output is validated
+
+**Do not** ask the LLM to pick any font from all of Google Fonts. That is 1,500+ fonts, and the LLM will hallucinate names, pick obscure fonts that may have been removed, or produce incoherent pairings.
+
+**Do** constrain the LLM to a curated allowlist of ~30-40 fonts that cover the aesthetic range. This dramatically reduces hallucination.
+
+### System Prompt Pattern
+
+Include this section in the typography part of the system prompt:
+
+```
+TYPOGRAPHY REASONING
+
+Before choosing fonts, identify the aesthetic family from the user's prompt and image:
+- Classic/Heritage/Literary → prefer high-contrast serifs (Cormorant Garamond, Playfair Display, EB Garamond)
+- Editorial/Fashion/Luxury → prefer display serifs with italic option (Playfair Display, Cormorant Garamond, Lora)
+- Modern/Minimal/Clean → prefer humanist sans-serifs (Inter, DM Sans, Outfit)
+- Bauhaus/Geometric/Constructivist → prefer geometric or condensed sans-serifs (Bebas Neue, Space Grotesk, Syne)
+- Brutalist/Raw/Bold → prefer grotesque sans at black weight (Space Grotesk, Work Sans, Fira Sans)
+- Organic/Warm/Artisan → prefer calligraphic or humanist serifs (Lora, Merriweather, Libre Baskerville)
+- Technical/Dev → prefer geometric sans with technical personality (Space Grotesk, Fira Sans)
+
+ALLOWED FONT NAMES (use exactly these strings):
+Heading options: Cormorant Garamond, Playfair Display, EB Garamond, Merriweather, Lora, Libre Baskerville, Marcellus, Fraunces, Instrument Serif, DM Sans, Inter, Poppins, Work Sans, Outfit, Space Grotesk, Syne, Fira Sans, Bebas Neue, Big Shoulders Display, Montserrat, Raleway
+Body options: Inter, DM Sans, Open Sans, Poppins, Work Sans, Outfit, Manrope, Fira Sans, Lora, Merriweather, Libre Baskerville, Source Sans 3
+
+PAIRING RULES:
+- If heading is serif, prefer sans-serif body (creates contrast, improves screen readability)
+- If heading is sans-serif, body can be same family at lower weight OR complementary humanist sans
+- Avoid pairing two display/decorative fonts — one should always be neutral
+- For italic headings: only use Playfair Display, Cormorant Garamond, Lora, or Fraunces (these have expressive italic designs)
+
+WEIGHT RULES:
+- Heading weight: 300 (delicate) → 400 (elegant) → 600 (confident) → 700 (bold) → 800 (impact) → 900 (brutalist)
+- Body weight: minimum 300. Prefer 400 (regular). Use 500 (medium) only for UI labels.
+- Body weight 100 or 200 is NEVER acceptable.
+```
+
+### Schema Changes Required
+
+The existing `typographySchema` needs these new fields:
+
+```typescript
+// Current schema has only fontFamilySans, fontFamilyMono — no Google Fonts names
+// New fields needed:
+headingFontFamily:  z.string(),  // must be in allowlist
+bodyFontFamily:     z.string(),  // must be in allowlist
+headingFontWeight:  z.number().int().min(300).max(900),
+bodyFontWeight:     z.number().int().min(300).max(500),
+headingFontStyle:   z.enum(["normal", "italic"]),
+```
+
+The `fontFamilySans` field can remain as the CSS variable fallback stack (e.g., `"Playfair Display", Georgia, serif`), but the Google Fonts name fields drive loading and CSS variable injection.
+
+### Validation and Fallback Logic
+
+At runtime (when injecting CSS variables):
+1. Check if `headingFontFamily` is in the known allowlist
+2. If yes: construct Google Fonts URL and inject `<link>` tag
+3. If no (hallucinated name): log warning, fall back to aesthetic-appropriate default based on `fontType`
+4. Apply loaded font families to CSS variables `--font-heading` and `--font-body`
+
+---
+
+## Font Pairing Rules (Heading/Body)
+
+### Rule 1: Contrast Over Harmony
+The heading and body should be visually distinct. A subtle difference creates visual noise; a clear contrast creates clear hierarchy. The classic serif-heading / sans-serif-body split achieves this reliably.
+
+### Rule 2: Shared Personality
+Even with contrast, the fonts should share a mood. Cormorant Garamond (high-contrast luxury serif) pairs with DM Sans (clean, neutral), not with Bebas Neue (condensed brutalist sans). The moods are compatible.
+
+### Rule 3: One Expressive, One Neutral
+Never pair two expressive/display fonts in a UI context. Headings can be expressive; body must be neutral and optimized for readability. Playfair Display is expressive; Inter is neutral.
+
+### Rule 4: Weight Ratio
+A heading-to-body weight ratio of approximately 2:1 creates natural hierarchy. 700 heading / 400 body is the canonical ratio. Avoid 400 heading / 400 body (no differentiation) or 900 heading / 300 body (too extreme for UI).
+
+### Rule 5: Italic Headings Are a Deliberate Signal
+Italic as the default heading style (not emphasis) communicates editorial, fashion, luxury, or romantic aesthetics. It is wrong for corporate, technical, or brutalist contexts. Only apply it when the aesthetic explicitly calls for it.
+
+---
+
+## Accessibility and Legibility Constraints
+
+These are hard constraints, not options:
+
+- **Body font weight minimum: 300.** WCAG does not specify a weight number, but W3C guidance and Penn State accessibility guides explicitly warn against ultra-thin (100-200) fonts for body text due to low perceived contrast.
+- **Body font size minimum: 14px (0.875rem).** Already in schema as `fontSizeSm`; LLM should not generate values below this.
+- **Display/heading-only fonts at body size: never.** Bebas Neue, Big Shoulders Display, Marcellus are heading-only. They must never be used as `bodyFontFamily`.
+- **WCAG 1.4.3 contrast unaffected.** The font loading pipeline must not touch color tokens. A lightweight font at insufficient contrast fails accessibility even if weight is technically acceptable.
+- **Google Fonts CSS API v2 format** (`?family=Name:wght@400;700`) is the correct loading mechanism. The `css` (v1) API is deprecated and should not be used.
 
 ---
 
 ## Feature Dependencies
 
 ```
-Image upload → Multimodal LLM call (image upload requires vision-capable model)
-Typography generation → Font loading (Google Fonts API or local font files)
-Motion tokens → Component animations (preview components must animate to show motion tokens)
-Multiple example page layouts → Component library integration (shadcn/ui components must be wired up)
-Dark/light preview toggle → Dual token set generation (LLM must output both light + dark token values)
-Save themes → Export CSS variables (save is prerequisite; export reads saved data)
-Save themes → Prompt history timeline (history requires persistence layer)
-Tailwind config export → Save themes (export reads saved token data)
-Style Dictionary export → Save themes (same dependency)
-Shareable URL → Token serialization (theme must be representable as URL-safe string)
+LLM taxonomy prompt (allowlist)
+    └──enables──> Valid headingFontFamily and bodyFontFamily fields
+
+headingFontFamily + bodyFontFamily
+    └──requires──> Google Fonts dynamic loading (CSS API v2 <link> injection)
+                       └──requires──> Injector update (src/lib/injector.ts)
+
+headingFontWeight + bodyFontWeight
+    └──requires──> Weight-aware Google Fonts URL (wght@ parameter)
+
+headingFontStyle: "italic"
+    └──requires──> Google Fonts italic variant loaded (ital,wght@1,400)
+
+typographySchema extension (new fields)
+    └──requires──> LLM system prompt update (aligned field names + allowlist)
+    └──requires──> CSS variable mapping update
+    └──requires──> Preset theme data update (offline fallback uses real font names)
 ```
 
----
+### Dependency Notes
 
-## MVP Recommendation
-
-Prioritize (table stakes + highest-value differentiators):
-
-1. Text prompt input → LLM theme generation (core loop)
-2. Image upload as additional seed (core differentiator, defined in PROJECT.md)
-3. Live preview on 4 example page canvases (landing, admin, tables, cards) — the primary differentiator
-4. Dark/light preview toggle
-5. Preset themes as fallback (offline + cold-start UX)
-6. Save themes to localStorage
-7. Export CSS variables (one-click copy)
-8. Keyboard shortcut for regenerate (spacebar)
-9. Undo/previous result navigation
-
-Defer to later phases:
-- **Tailwind config export**: Useful but secondary to CSS variables; add after core loop is solid
-- **Style Dictionary JSON export**: Enterprise pattern; low personal utility at first
-- **Shareable URL**: Nice-to-have; no backend needed but requires serialization work
-- **"Explain this theme" narrative**: Delightful but not core; add after preview canvases are done
-- **Motion tokens**: Highest complexity; defer until typography + color + shape are stable
+- **Google Fonts loading requires weight awareness:** Requesting `?family=Inter` loads only weight 400. If the LLM selects weight 700, the URL must be `?family=Inter:wght@400;700`. The injector must construct this URL dynamically from the token values.
+- **Italic loading requires explicit axis:** For Playfair Display italic at 400, the URL must be `?family=Playfair+Display:ital,wght@1,400`. Italic is a separate axis, not automatic.
+- **Schema extension is a prerequisite for everything else:** All downstream work (loading, injection, presets) depends on the schema having the new fields.
 
 ---
 
-## Competitive Reference Notes
+## MVP Definition
 
-These observations are from training knowledge (MEDIUM confidence — tools were live as of mid-2025):
+### Launch With (v1.1)
 
-**Coolors** — Gold standard for palette generation UX. Spacebar-to-generate is iconic. URL encoding for share. Export to multiple formats (CSS, SCSS, JSON, Adobe, Figma). No live component preview — color swatches only.
+These are the minimum features to call the milestone complete:
 
-**Realtime Colors** — Shows typography + color applied to a mock landing page layout. Live preview as you adjust. Closest analog to this project's canvas concept. No LLM generation — manual sliders only.
+- [ ] Schema extended with `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, `headingFontStyle` — required for all downstream work
+- [ ] LLM system prompt updated with curated allowlist and aesthetic taxonomy table — enables reliable font selection
+- [ ] Google Fonts CSS API v2 dynamic loading in injector — makes font names actually render
+- [ ] CSS variables `--font-heading` and `--font-body` injected with loaded font families — applies fonts to preview canvases
+- [ ] Body font weight minimum 300 enforced in schema validation — accessibility guardrail
+- [ ] Preset themes updated with real Google Fonts names — offline fallback stays credible
 
-**Radix Themes configurator** — Per-component panel on left, live Radix UI component grid on right. Accent color picker, gray scale picker, radius slider, scaling slider. Export as CSS variable snippet. No image input, no LLM, no typography pairing.
+### Add After Validation (v1.x)
 
-**shadcn/ui themes page** — Preset theme tiles (Default, Rose, Blue, etc.) applied to a component gallery including cards, calendar, data table, stats panels. One-click CSS variable copy. No generation — selection only. The most realistic component preview of any free tool.
+- [ ] Runtime allowlist validation with graceful fallback — add when hallucinated font names are observed in practice
+- [ ] "Explain font choice" in theme narrative — add when the theme explanation feature is built
+- [ ] Chain-of-thought reasoning step before structured output — evaluate if output quality needs improvement after initial rollout
 
-**Supernova / Specify / Style Dictionary** — Enterprise-grade design token pipeline tools. Style Dictionary is the open-source standard for token transformation to any output format (CSS, SCSS, iOS, Android, Tailwind). Supernova/Specify add Figma sync, team collaboration, versioning. Far heavier than needed for a personal moodboard tool but their export format taxonomy is the reference.
+### Future Consideration (v2+)
 
-**Doppler** — Color palette tool with live web preview in an iframe of user's own site. Interesting "your real site as canvas" pattern, but requires URL input + script injection. Too complex for this project's scope.
+- [ ] Typeface preview thumbnails in the theme browser — requires font rendering infrastructure beyond CSS injection
+- [ ] User-editable font override (pick from allowlist manually) — adds a font picker UI; meaningful but out of scope for v1.1
+- [ ] Font pairing comparison view — see original vs LLM-chosen fonts side by side
+
+---
+
+## Feature Prioritization Matrix
+
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| Schema extension (new fields) | HIGH | LOW | P1 |
+| LLM prompt taxonomy + allowlist | HIGH | LOW | P1 |
+| Google Fonts dynamic loading | HIGH | MEDIUM | P1 |
+| CSS variable injection for fonts | HIGH | LOW | P1 |
+| Body weight minimum constraint (Zod) | MEDIUM | LOW | P1 |
+| Preset theme font data update | MEDIUM | LOW | P1 |
+| Italic heading support | MEDIUM | LOW | P2 |
+| Runtime allowlist validation + fallback | MEDIUM | LOW | P2 |
+| Chain-of-thought reasoning step | LOW | LOW | P2 |
+| Font choice narrative explanation | LOW | LOW | P3 |
+| User font override picker | MEDIUM | HIGH | P3 |
+
+**Priority key:**
+- P1: Required to call v1.1 complete
+- P2: Quality improvement, add in same milestone if effort allows
+- P3: Future milestone
+
+---
+
+## Competitor Feature Analysis
+
+| Feature | Realtime Colors | Coolors | Our Approach |
+|---------|----------------|---------|--------------|
+| Font selection | Manual slider/picker from preset options | No font support — color-only | LLM selects from curated 30-font allowlist based on aesthetic reasoning |
+| Font pairing | Shows heading+body on mock page | None | Heading/body split with contrast rules, serif+sans pattern |
+| Font loading | Static — loads all its preset fonts upfront | N/A | Dynamic — loads only the LLM-selected fonts on demand |
+| Aesthetic reasoning | None — user picks manually | None | Explicit aesthetic taxonomy in system prompt; LLM reasons from cues |
+| Weight selection | Manual | N/A | LLM infers weight from aesthetic keywords; min-weight accessibility constraint |
+| Italic heading | None | None | LLM can select italic for editorial/romantic/fashion aesthetics |
 
 ---
 
 ## Sources
 
-- PROJECT.md context (direct read)
-- Training knowledge of listed tools: Coolors, Realtime Colors, Radix Themes configurator, shadcn/ui themes page, Supernova, Specify, Style Dictionary, Doppler — all observed prior to August 2025 knowledge cutoff
-- CONFIDENCE: MEDIUM (no live web verification possible in this session; findings reflect tools as observed, though UI details may have changed post-cutoff)
-- Validation recommended: Verify current shadcn/ui themes export format, current Radix Themes configurator token output, Style Dictionary v4 schema (released ~2024)
+- Google Fonts specimen pages (via search results): Playfair Display, Cormorant Garamond, Inter, Space Grotesk, Bebas Neue, Fraunces, Syne, Instrument Serif, Outfit — all confirmed available on fonts.google.com (HIGH confidence)
+- Google Fonts CSS API v2 documentation: https://developers.google.com/fonts/docs/css2 (HIGH confidence — official docs)
+- WCAG 2.0 contrast guidance: https://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast-contrast.html (HIGH confidence)
+- Penn State accessibility / thin font warning: https://accessibility.psu.edu/2021/10/beware-light-weight-fonts/ (MEDIUM confidence)
+- Typewolf Google Fonts curated collection 2026: https://www.typewolf.com/google-fonts (MEDIUM confidence — editorial curation, not official)
+- LLM font identification research (Max Halford): https://maxhalford.github.io/blog/llm-font-identification/ (MEDIUM confidence — finding that LLMs are poor at identifying fonts from images, informing why a curated allowlist is preferable to open-ended selection)
+- brand.yml LLM typography prompting guide: https://posit-dev.github.io/brand-yml/articles/llm-brand-yml-prompt/ (MEDIUM confidence)
+- Adobe Design font pairing principles: https://adobe.design/stories/leading-design/three-secrets-to-font-pairing (MEDIUM confidence)
+- Figma font pairings resource library: https://www.figma.com/resource-library/font-pairings/ (MEDIUM confidence)
+- Leadpages best Google fonts pairings 2025: https://www.leadpages.com/blog/best-google-fonts (MEDIUM confidence)
+- Cabinet Grotesk confirmed NOT on Google Fonts — available via Fontshare only (verified via search, MEDIUM confidence)
+
+**Confidence note:** The font taxonomy aesthetic-to-font mappings are MEDIUM confidence. They are based on widely-cited design community sources and pattern-match against known font usage, but "canonical aesthetic" is inherently subjective. The most-established pairings (Playfair Display + Inter, Cormorant + DM Sans) have HIGH confidence as industry patterns; newer or more niche mappings (Fraunces for gothic/atmospheric) are MEDIUM confidence and should be validated against real output.
+
+---
+
+*Feature research for: Typography Intelligence in Moodboard Studio (v1.1 milestone)*
+*Researched: 2026-03-27*

@@ -1,239 +1,229 @@
 # Technology Stack
 
-**Project:** Moodboard Studio
-**Researched:** 2026-03-17
-**Confidence note:** Web search and WebFetch tools were unavailable during this session. All findings are from training data (cutoff August 2025). Versions marked HIGH are stable majors confirmed pre-cutoff; versions marked MEDIUM should be spot-checked against npm or official changelogs before locking.
+**Project:** Moodboard Studio — v1.1 Typography Intelligence
+**Researched:** 2026-03-27
+**Scope:** NEW capabilities only. The baseline stack (Next.js 15, shadcn/ui New York, Tailwind 4, Zustand, culori, claude-sonnet-4-6, Zod) is already validated and in production. This document covers only what is needed to add LLM-driven font selection and dynamic Google Fonts loading.
 
 ---
 
-## Recommended Stack
+## Decision: next/font vs Dynamic `<link>` Injection
 
-### Core Framework
+**Verdict: Dynamic `<link>` injection is the only viable approach for LLM-chosen fonts. next/font cannot be used.**
 
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Next.js | 15.x | App shell, API routes, SSG | App Router + Server Components give clean client/server split. API routes handle LLM calls server-side so the API key never ships to the browser. `next export` / Vercel static output works cleanly. **Confidence: HIGH** |
-| React | 19.x | UI runtime | Peer dep of Next.js 15. Concurrent features (useTransition) useful for live theme preview without blocking input. **Confidence: HIGH** |
-| TypeScript | 5.x | Type safety | Typed design token interfaces prevent token key typos at compile time — critical when token shapes are LLM-generated. **Confidence: HIGH** |
+### Why next/font is ruled out
 
-### Component Library & Theming Layer
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| shadcn/ui | latest (not semver — copy-in model) | Component library | Ships components as source files into `/components/ui/`. The entire theming system is a single CSS variable layer in `globals.css` — you change variable values and every component re-themes instantly. This is the exact architecture needed. Covers all required page patterns (tables, cards, forms, nav, modals). **Confidence: HIGH** |
-| Radix UI Primitives | 2.x | Underlying headless primitives | shadcn/ui wraps Radix. Accessible by default. No additional installation needed beyond shadcn. **Confidence: HIGH** |
-| Tailwind CSS | 4.x | Utility styling | shadcn/ui v2+ requires Tailwind 4. CSS-first config (no `tailwind.config.js`) aligns well with design token injection at runtime. **Confidence: MEDIUM — Tailwind 4 was released early 2025; shadcn/ui support shipped mid-2025; verify shadcn Tailwind 4 compatibility is stable** |
-
-### Design Token Layer
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| CSS Custom Properties (native) | — | Runtime token application | The live theming mechanism. shadcn/ui already uses `--background`, `--foreground`, `--primary`, `--radius`, etc. Generated tokens are injected as `:root` overrides. Zero runtime overhead, instant application. **Confidence: HIGH** |
-| Style Dictionary | 4.x | Token export (CSS vars + JSON) | The standard tool for transforming a token JSON source into CSS variables, JSON, SCSS, iOS, Android outputs. v4 added native W3C DTCG token format support. Use for the export feature only — not for runtime. **Confidence: MEDIUM — Style Dictionary v4 was in active development pre-cutoff; W3C DTCG support was the headline feature; verify v4 is stable release, not RC** |
-| W3C Design Token Community Group (DTCG) format | Draft spec | Token schema standard | Structures exported JSON with `$value`, `$type`, `$description` keys. Style Dictionary v4 speaks this natively. Adopting this format makes exports interoperable with Figma tokens, Token Studio, and future tooling. **Confidence: MEDIUM — spec was in draft, widely adopted in practice** |
-
-### LLM Integration
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Vercel AI SDK | 4.x (`ai` package) | LLM orchestration, streaming | The standard abstraction for LLM calls in Next.js/Vercel apps. Provider-agnostic (Anthropic, OpenAI, Google). Built-in streaming, tool calls, image input via multimodal messages. `useChat` / `streamText` hooks integrate cleanly with React. **Confidence: HIGH** |
-| Anthropic Claude 3.5 Sonnet (or 3.7 Sonnet) | API | Primary theme generator | Best multimodal instruction-following for structured JSON output. Vision capability handles reference images. Claude returns well-structured JSON reliably when prompted with a schema. Fast enough for interactive use. **Confidence: HIGH for capability; MEDIUM for model name — verify latest Sonnet tier name at time of build** |
-| OpenAI GPT-4o | API | Secondary / fallback LLM | If Claude unavailable or user prefers OpenAI. Vercel AI SDK makes swapping providers trivial. Same multimodal capability. **Confidence: HIGH** |
-| Zod | 3.x | Token schema validation | Validate LLM JSON output against a typed token schema before applying to the UI. Essential — LLMs occasionally hallucinate token values. **Confidence: HIGH** |
-
-### State Management
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Zustand | 5.x | App state (active theme, saved themes list, UI state) | Lightweight, no boilerplate. Persist middleware handles localStorage serialization in one line. Better DX than Redux for a solo app of this scale. React Context would work but gets messy with theme switching triggers. **Confidence: HIGH** |
-| Zustand persist middleware | (bundled) | localStorage persistence | `zustand/middleware` `persist` wraps any store with automatic JSON serialization to localStorage. Handles saved themes and current active theme. No extra dependencies. **Confidence: HIGH** |
-
-### Image Handling (Reference Image Input)
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Browser FileReader API | native | Image-to-base64 for LLM | Reference images are converted to base64 data URLs client-side, then passed as multimodal message content to the LLM API route. No upload service needed — all in-memory. **Confidence: HIGH** |
-| react-dropzone | 14.x | Drag-and-drop image input UX | The standard React drag/drop file input library. Handles file type validation, previews. Integrates with FileReader. **Confidence: HIGH** |
-
-### Export & Download
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Browser File System Access API / Blob download | native | Export tokens as files | For CSS variable export: construct a string and trigger a `<a download>` blob URL. Simple, no dependencies, works fully client-side. Style Dictionary runs either server-side in an API route or is invoked in a Web Worker for JSON export. **Confidence: HIGH** |
-
-### Infrastructure & Deployment
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| Vercel | — | Hosting + serverless functions | LLM API calls must be server-side (to protect API keys). Next.js API routes become Vercel serverless functions automatically. Static pages are CDN-served. Free tier is sufficient for a personal tool. **Confidence: HIGH** |
-| Vercel Edge Config or environment variables | — | API key storage | LLM API keys go in Vercel environment variables, never in the bundle. **Confidence: HIGH** |
-
-### Dev Tooling
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| ESLint | 9.x | Linting | Next.js ships a built-in ESLint config. ESLint 9 flat config is the current standard. **Confidence: HIGH** |
-| Prettier | 3.x | Formatting | Standard formatter; pairs with ESLint. **Confidence: HIGH** |
-| Vitest | 2.x | Unit tests | Faster than Jest in a Vite/Next.js 15 setup. Test Zod schemas and token transformation logic. **Confidence: HIGH** |
-
----
-
-## Alternatives Considered
-
-| Category | Recommended | Alternative | Why Not |
-|----------|-------------|-------------|---------|
-| Component library | shadcn/ui | MUI (Material UI) | MUI's theming uses a JS theme object, not CSS variables. Dynamic token injection at runtime is harder and heavier. MUI components look "Material" by default — harder to feel neutral for a moodboard tool. |
-| Component library | shadcn/ui | Radix UI only (unstyled) | Would require building all the styling from scratch. shadcn/ui gives styled-but-overridable components for free. |
-| Component library | shadcn/ui | Mantine | Good library but theming is CSS-variable-based only since v7. Would work, but shadcn/ui has broader community adoption and better Tailwind synergy. |
-| State management | Zustand | Jotai | Both are fine. Zustand's persist middleware is more straightforward for this use case. |
-| State management | Zustand | Redux Toolkit | Overkill for a solo personal app. Too much boilerplate for theme store. |
-| LLM SDK | Vercel AI SDK | Direct Anthropic/OpenAI SDK | Direct SDKs work but add provider lock-in. Vercel AI SDK's unified interface makes it easy to A/B test Claude vs GPT-4o output. |
-| Token export | Style Dictionary | Hand-rolled string template | Hand-rolled CSS variable string export is trivial and fine for CSS-only export. Add Style Dictionary only if you need multi-format output (SCSS, iOS tokens, JSON). If export is CSS vars + JSON only, you may not need Style Dictionary at all — evaluate at build time. |
-| Routing/framework | Next.js | Remix | Both work on Vercel. Next.js has more ecosystem momentum for this use case and Vercel AI SDK examples target Next.js. |
-| Routing/framework | Next.js | Vite + React Router 7 | No server functions; LLM API key would require a separate serverless function. More setup for less benefit. |
-| CSS framework | Tailwind CSS 4 | Tailwind CSS 3 | shadcn/ui v2+ is moving to Tailwind 4 and CSS-first config. Use the current version unless shadcn Tailwind 4 support proves unstable at build time (then pin to shadcn's Tailwind 3 branch). |
-| Persistence | Zustand persist (localStorage) | IndexedDB | localStorage is sufficient for theme JSON (a few KB per theme). IndexedDB adds complexity for no benefit at personal-tool scale. |
-| Persistence | Zustand persist (localStorage) | Vercel KV / Planetscale | No backend database needed. Single user, offline-first design. Avoid external persistence services — they add auth complexity and cost. |
-
----
-
-## Critical Architecture Decision: CSS Variable Injection Strategy
-
-This is the core technical challenge of the app. Two approaches exist:
-
-### Option A: Replace `:root` variables directly (Recommended)
-
-Inject generated tokens by dynamically setting `document.documentElement.style.setProperty('--primary', value)` for each token. shadcn/ui reads all its tokens from `:root` CSS variables, so every component updates instantly with no re-render.
-
-**Pros:** Zero re-render cost, works with any shadcn component without modification, offline-safe.
-**Cons:** None significant for this use case.
-**Confidence: HIGH**
-
-### Option B: CSS-in-JS theme injection
-
-Wrap the app in a theme provider that generates a `<style>` tag with `:root { --primary: ... }` overrides. Same effect as Option A but slightly more React-idiomatic.
-
-**Verdict:** Option A is simpler and has lower runtime overhead. Use `document.documentElement.style.setProperty` in a `useEffect` triggered by theme store changes.
-
----
-
-## Token Schema Design
-
-The LLM should return a structured object matching this shape. Validate with Zod before applying:
+`next/font` requires font loaders to be called as module-scope constants — the font family name must be a string literal known at build time. There is no API for passing a runtime string. This is a hard framework constraint, not a configuration limitation.
 
 ```typescript
-// Token categories to generate
-interface DesignTheme {
-  name: string;
-  colors: {
-    background: string;      // HSL or hex
-    foreground: string;
-    primary: string;
-    primaryForeground: string;
-    secondary: string;
-    secondaryForeground: string;
-    accent: string;
-    accentForeground: string;
-    muted: string;
-    mutedForeground: string;
-    card: string;
-    cardForeground: string;
-    border: string;
-    input: string;
-    ring: string;
-    destructive: string;
-  };
-  borderRadius: string;      // e.g. "0.5rem"
-  fontFamily: {
-    sans: string;            // e.g. "Inter, sans-serif"
-    mono: string;
-  };
-  // Motion and shadow are CSS snippets applied via custom properties
-  shadow: {
-    sm: string;
-    md: string;
-    lg: string;
-  };
+// This is the ONLY way next/font works:
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+// The family name "Inter" is a static import from "next/font/google" — not a variable.
+```
+
+LLM-selected fonts (e.g. `"Playfair Display"`) are unknown until the API response arrives. There is no path to use `next/font` for these.
+
+### Why dynamic `<link>` injection is correct
+
+The `injector.ts` file already implements this correctly via `loadGoogleFont()`. It creates a `<link rel="stylesheet">` element pointing to the Google Fonts CSS2 API, deduplicates by `id`, and swaps `href` when the font changes. This is the established community pattern for runtime font loading in Next.js — confirmed in [vercel/next.js discussion #51358](https://github.com/vercel/next.js/discussions/51358).
+
+**Tradeoff acknowledged:** Dynamic `<link>` injection bypasses Next.js font optimization (no self-hosting, no preload hints, potential FOUT before swap). For a personal moodboard tool where font variety matters more than LCP scores, this is an acceptable tradeoff. Use `display=swap` in the Google Fonts URL to keep text visible during load.
+
+### Existing baseline fonts stay as next/font
+
+`layout.tsx` loads Inter, JetBrains Mono, and Urbanist via `next/font/google` as the default fallbacks. These provide the CSS variable scaffolding (`--font-sans`, `--font-mono`, `--font-display`) before any LLM theme is applied. This coexistence is correct — next/font sets the default, dynamic injection overrides it.
+
+---
+
+## No New Runtime Dependencies Needed
+
+The infrastructure for v1.1 is already present:
+
+| Capability | Status | Location |
+|------------|--------|----------|
+| `<link>` injection for Google Fonts | Already implemented | `src/lib/injector.ts` — `loadGoogleFont()` |
+| CSS variable injection | Already implemented | `src/lib/injector.ts` — `applyTheme()` |
+| Font family fields in ThemeTokens | Already in schema | `src/lib/tokens/schema.ts` — `fontFamilySans`, `fontFamilyMono` |
+| Font weight fields in ThemeTokens | Already in schema | `src/lib/tokens/schema.ts` — `fontWeight`, `fontWeightBold` |
+| Zod validation for font output | Already in place | `typographySchema` covers all fields |
+
+**No new npm packages are required for v1.1.**
+
+---
+
+## Google Fonts API v2 URL Format
+
+Use the CSS2 endpoint (`/css2`), not the legacy CSS1 endpoint. The injector's current URL pattern is correct; this section documents the full spec for weight range handling.
+
+### Base structure
+
+```
+https://fonts.googleapis.com/css2?family=<Family+Name>:<axes>@<values>&display=swap
+```
+
+### Single font, discrete weights (current injector pattern)
+
+```
+https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap
+```
+
+### Variable font, continuous weight range (preferred for variable fonts)
+
+```
+https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@200..900&display=swap
+```
+
+Variable fonts give access to the full weight spectrum in a single file, often with no latency penalty versus a discrete weight request. When the LLM picks a font that supports variable weights, the range form is more flexible.
+
+### Combined heading + body in one request
+
+```
+https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap
+```
+
+Two `family=` params in one URL → one HTTP request. The injector currently issues separate requests (one for sans, one for mono). Combining into one request is a minor optimization but not required.
+
+### Font name encoding
+
+Family names with spaces must use `+` or `%20`:
+
+- `"Playfair Display"` → `Playfair+Display` or `Playfair%20Display`
+- The injector's `encodeURIComponent(fontName)` handles this correctly (produces `%20`).
+
+### Detecting variable font availability
+
+Google Fonts silently serves variable or static files depending on what's available for the family. Requesting `wght@200..900` on a non-variable font will return discrete weights Google has available — it does not error. The range form is safe to use universally.
+
+---
+
+## CSS Variable Naming for Font Families
+
+### How the existing system works
+
+`layout.tsx` uses `next/font` with the `variable` option to output CSS classes that define `--font-sans`, `--font-mono`, and `--font-display` as scoped CSS custom properties on `<body>`:
+
+```typescript
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+// Generates: .inter_abc123 { --font-sans: 'Inter', ...; }
+// Applied via: <body className={inter.variable}>
+```
+
+`globals.css` at line 171 maps these into Tailwind's theme:
+
+```css
+@theme inline {
+  --font-sans: var(--font-sans);
+  /* ... */
 }
 ```
 
-This schema maps directly onto shadcn/ui's existing CSS variable names (`--background`, `--primary`, `--radius`, etc.), minimizing the token-to-variable mapping layer.
+With `@theme inline`, Tailwind bakes the CSS variable *reference* into utility classes, not the value. So `font-sans` in a component resolves to `font-family: var(--font-sans)` at runtime. This means overriding `--font-sans` on any ancestor element at runtime will take effect.
 
-**shadcn/ui uses HSL color values** (`hsl(220 14% 96%)` format) in its default CSS variables. The LLM prompt must specify this format or the mapping layer must convert hex/oklch to HSL. Recommendation: prompt for hex, convert to HSL on the client before injection. **Confidence: HIGH**
+### The injection target: `body` vs `documentElement`
 
----
+The current injector sets `document.body.style.setProperty("--font-sans", ...)`. Since `next/font` defines the baseline variable on `body` (via the `.variable` className), overriding at `body` level is the right scope — it wins via CSS specificity (inline style > class rule).
 
-## LLM Prompt Architecture
+Setting on `document.documentElement` (`:root`) would also work because `body` inherits from `:root`, but the inline style on `body` already wins regardless. No change needed.
 
-The theme-generation call is a single structured-output request:
+### Variable names
 
-- **System prompt:** "You are a design system expert. Return a JSON object matching this schema: [schema]. Use harmonious, accessible color ratios."
-- **User message:** Text prompt + (optionally) base64 image content block
-- **Response format:** Zod-validated JSON (use `generateObject` from Vercel AI SDK, not `generateText`)
+| Variable | Scope | Purpose |
+|----------|-------|---------|
+| `--font-sans` | body inline style (runtime override) | Primary body/UI text font |
+| `--font-mono` | body inline style (runtime override) | Code/monospace font |
+| `--font-display` | body inline style (runtime override) | Optional heading display font |
 
-The Vercel AI SDK's `generateObject` with a Zod schema enforces structured output natively for both Anthropic and OpenAI. This eliminates the need to parse freeform LLM text.
+The injector's current names (`--font-sans`, `--font-mono`) match exactly what Tailwind and shadcn/ui expect. These do not need to change.
 
-**Confidence: HIGH** — `generateObject` is a first-class Vercel AI SDK primitive.
+### Font family value format
 
----
+When setting the CSS variable, the value must be a complete `font-family` stack:
 
-## Installation
-
-```bash
-# Scaffold Next.js 15 with TypeScript and Tailwind
-npx create-next-app@latest moodboard-studio --typescript --tailwind --eslint --app
-
-# shadcn/ui init (sets up CSS variable layer in globals.css)
-npx shadcn@latest init
-
-# Add shadcn components needed for example pages
-npx shadcn@latest add button card table badge input textarea dialog
-npx shadcn@latest add navigation-menu dropdown-menu avatar skeleton
-npx shadcn@latest add chart tabs separator
-
-# Core runtime dependencies
-npm install zustand ai @ai-sdk/anthropic @ai-sdk/openai zod react-dropzone
-
-# Export tooling (install only if multi-format export needed)
-npm install style-dictionary
-
-# Dev dependencies
-npm install -D vitest @vitejs/plugin-react
+```typescript
+// Correct — fallback ensures legibility if Google Fonts fails to load
+document.body.style.setProperty("--font-sans", "'Playfair Display', serif")
+document.body.style.setProperty("--font-mono", "'Fira Code', 'JetBrains Mono', monospace")
 ```
 
+The LLM should output the font family name only (e.g. `"Playfair Display"`), and the injector appends the generic fallback (`serif`, `sans-serif`, `monospace`) based on the font role. This prevents bare single-value font stacks which break when the web font is unavailable.
+
 ---
 
-## What NOT to Use
+## Schema Extension for v1.1
 
-| Technology | Reason to Avoid |
-|------------|----------------|
-| CSS-in-JS (styled-components, Emotion) | Runtime CSS generation conflicts with Tailwind and shadcn/ui's static CSS variable approach. Adding a CSS-in-JS runtime doubles the styling system complexity. |
-| React Context for theme state | Causes full component tree re-renders on every theme change. Zustand's store + direct CSS variable injection avoids this entirely. |
-| next-themes | Designed for dark/light mode switching, not arbitrary multi-token theme switching. Doesn't map to the full token schema this app needs. Can be added for dark/light *within* a generated theme if wanted later, but don't use it as the theming backbone. |
-| Framer Motion | Heavy dependency for motion tokens. Prefer CSS `transition` and `animation` properties driven by CSS variables (`--transition-duration`, `--easing`). Add Framer Motion only if example pages specifically need gesture animations. |
-| Prisma / any ORM | No database. Overkill. |
-| tRPC | No backend needed. API routes in Next.js are sufficient for the single LLM call endpoint. |
-| LangChain | Overkill for a single structured-output LLM call. Vercel AI SDK's `generateObject` is 10x simpler. |
+The `typographySchema` already has all necessary fields. The v1.1 work is about improving what the LLM puts into those fields, not changing the schema shape.
+
+Current fields that serve v1.1 directly:
+
+| Field | Type | v1.1 Use |
+|-------|------|----------|
+| `fontFamilySans` | `string` | LLM outputs specific Google Fonts name, e.g. `"Lato"` |
+| `fontFamilyMono` | `string` | LLM outputs specific Google Fonts monospace name |
+| `fontWeight` | `number` (100–900) | LLM infers base weight from aesthetic cues |
+| `fontWeightBold` | `number` (100–900) | LLM infers bold/heading weight from aesthetic cues |
+
+Potential addition for explicit heading font (optional, evaluate at phase plan time):
+
+```typescript
+fontFamilyDisplay: z.string().optional()
+// Would map to --font-display variable
+// Only needed if LLM should choose a distinct heading font separate from body
+```
+
+The existing schema is sufficient for MVP. `fontFamilyDisplay` can be deferred unless the phase plan requires it.
+
+---
+
+## LLM Prompt Engineering for Font Selection
+
+No new SDK features needed. The font intelligence work is in prompt content and system instructions, not in how the API is called.
+
+The LLM prompt needs:
+1. A curated list of recommended Google Fonts families the LLM should pick from (prevents hallucinated names that don't exist in Google Fonts)
+2. Clear instructions linking aesthetic descriptions to font choices (e.g. "brutalist → bold geometric sans", "elegant → refined serif with high contrast")
+3. Constraint that `fontFamilySans` must be a real Google Fonts family name, not a generic stack or system font name
+4. Constraint that `fontWeight` must respect WCAG legibility minimums (400 minimum for body text, never below 300)
+
+This is prompt engineering work, not a library dependency.
+
+---
+
+## What NOT to Add
+
+| Technology | Why to Avoid |
+|------------|-------------|
+| `@fontsource/*` packages | Installs font files into node_modules for self-hosting. Defeats the purpose of dynamic LLM-chosen fonts — you can't pre-install all possible font families at build time. |
+| `fontfaceobserver` | Adds a dependency for detecting when fonts have loaded. `display=swap` in the Google Fonts URL handles FOUT acceptably for this use case. Not needed. |
+| `google-fonts-css2` npm package | Wraps Google Fonts URL construction. The existing URL construction in `injector.ts` is 4 lines and already correct. Adding a package for this is unnecessary complexity. |
+| Any CSS-in-JS solution for font injection | Conflicts with the existing Tailwind 4 + CSS variable approach. The `<link>` + CSS variable pattern is the right model for this project. |
+| `next-fonts` or other third-party font wrappers | Adds abstraction without benefit. The project already has a working injection path. |
+
+---
+
+## Integration Points: Where Changes Land
+
+For reference during phase planning:
+
+| File | Change Type | v1.1 Work |
+|------|-------------|-----------|
+| `src/lib/tokens/schema.ts` | Possibly extend | Add `fontFamilyDisplay` if heading font separation is in scope |
+| `src/lib/injector.ts` | Bug fix + enhancement | Fix: add fallback generic to font family value. Enhance: support `fontFamilyDisplay` if added. Consider: combine heading+body into one Google Fonts request |
+| `src/app/api/generate/route.ts` | Prompt update | Enhanced typography reasoning instructions, approved fonts list |
+| `src/lib/tokens/presets.ts` (or similar) | Update presets | Preset themes should specify real Google Fonts names, not generic stacks |
 
 ---
 
 ## Sources
 
-All findings are from training data (August 2025 cutoff). No live web sources were accessible during this research session.
-
-**Recommended verification steps before project start:**
-1. `npm info shadcn version` — confirm current shadcn/ui CLI version and Tailwind 4 compatibility status
-2. `npm info ai version` — confirm Vercel AI SDK is on v4.x stable
-3. `npm info style-dictionary version` — confirm Style Dictionary v4 is stable release (not RC)
-4. Check shadcn/ui changelog at ui.shadcn.com/docs/changelog for any breaking theming changes post-mid-2025
-5. Verify Claude model tier naming at docs.anthropic.com (model names change frequently)
-
-| Claim | Confidence | Verification URL |
-|-------|------------|-----------------|
-| shadcn/ui CSS variable architecture | HIGH | https://ui.shadcn.com/docs/theming |
-| Next.js 15 App Router | HIGH | https://nextjs.org/docs |
-| Vercel AI SDK `generateObject` | HIGH | https://sdk.vercel.ai/docs/reference/ai-sdk-core/generate-object |
-| Style Dictionary v4 + DTCG format | MEDIUM | https://styledictionary.style/ |
-| Tailwind CSS 4 + shadcn compatibility | MEDIUM | https://ui.shadcn.com/docs/tailwind-v4 |
-| Claude 3.5/3.7 Sonnet multimodal | HIGH | https://docs.anthropic.com/en/docs/about-claude/models |
-| Zustand persist middleware | HIGH | https://docs.pmnd.rs/zustand/integrations/persisting-store-data |
+| Claim | Confidence | Source |
+|-------|------------|--------|
+| next/font requires build-time font names | HIGH | [Next.js Font Optimization docs](https://nextjs.org/docs/app/getting-started/fonts) (updated 2026-03-25) |
+| Dynamic `<link>` injection is confirmed working approach | HIGH | [vercel/next.js discussion #51358](https://github.com/vercel/next.js/discussions/51358) |
+| Google Fonts CSS2 API `/css2` endpoint, `wght@` syntax | HIGH | [Google Fonts CSS API v2 docs](https://developers.google.com/fonts/docs/css2) |
+| `display=swap` parameter on Google Fonts URL | HIGH | [Google Fonts CSS API v2 docs](https://developers.google.com/fonts/docs/css2) |
+| `@theme inline` bakes CSS variable reference into utility | HIGH | [Tailwind v4 Theme docs](https://tailwindcss.com/docs/theme) |
+| `@theme inline --font-sans: var(--font-sans)` pattern | HIGH | Verified directly in `src/app/globals.css` line 171 |
+| `document.body.style.setProperty` overrides `next/font` variable class | HIGH | CSS cascade behavior — inline style specificity > class rule, verified in MDN [Using CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) |
+| Variable font range syntax `wght@200..900` | HIGH | [Google Fonts CSS API v2 docs](https://developers.google.com/fonts/docs/css2) |
+| Combined multi-family request via repeated `family=` param | HIGH | [Google Fonts CSS API v2 docs](https://developers.google.com/fonts/docs/css2) |
+| `fontFamilySans`, `fontFamilyMono`, `fontWeight`, `fontWeightBold` fields exist | HIGH | Verified directly in `src/lib/tokens/schema.ts` |
+| `loadGoogleFont()` function exists in injector | HIGH | Verified directly in `src/lib/injector.ts` |
