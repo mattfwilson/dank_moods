@@ -48,6 +48,24 @@
 
 - [ ] **DEP-01**: App is deployed to Vercel and accessible online
 
+## v1.1 Requirements
+
+**Milestone:** Typography Intelligence
+**Defined:** 2026-03-27
+
+### Typography Intelligence
+
+- [ ] **TYPO-01**: ThemeTokens schema extended with `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, and `headingFontStyle` fields — all backward-compatible via `.default()` so persisted localStorage themes do not break
+- [ ] **TYPO-02**: Body font weight minimum 300 enforced in Zod schema validation (WCAG legibility floor; weights 100–200 are never acceptable for body text)
+- [ ] **TYPO-03**: LLM infers font type (serif vs sans-serif) from aesthetic cues in the text prompt and/or uploaded reference image
+- [ ] **TYPO-04**: LLM outputs specific Google Fonts family names for heading and body text, chosen from a curated ~30-font allowlist baked into the system prompt
+- [ ] **TYPO-05**: LLM selects heading and body font weights appropriate to the aesthetic feel (e.g. "airy" → 300, "brutalist" → 900); body weight constrained to 300–500
+- [ ] **TYPO-06**: LLM selects italic as the default heading style for editorial, romantic, and fashion aesthetics; only applied to fonts with expressive italic designs (Playfair Display, Cormorant Garamond, Lora, Fraunces)
+- [ ] **TYPO-07**: App dynamically loads LLM-selected Google Fonts via CSS API v2 (`<link>` injection) when a theme is applied or generated
+- [ ] **TYPO-08**: Font names are validated against the curated allowlist at runtime; hallucinated or unrecognized names fall back silently to an aesthetic-appropriate default font without showing an error
+- [ ] **TYPO-09**: All 6 preset themes updated with real Google Fonts family names matched to their visual aesthetics (removes shared Inter-only stack)
+- [ ] **TYPO-10**: CSS export includes typography tokens (heading font family, body font family, weights, heading style) alongside color tokens
+
 ## v2 Requirements
 
 ### Preview Canvas (Extended)
@@ -104,11 +122,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-02 | Phase 5 | Complete |
 | DEP-01 | Phase 6 | Pending |
 
-**Coverage:**
+**v1 Coverage:**
 - v1 requirements: 22 total
 - Mapped to phases: 22
 - Unmapped: 0 ✓
 
+**v1.1 Coverage:** (updated after roadmap creation)
+- v1.1 requirements: 10 total
+- Mapped to phases: TBD
+- Unmapped: TBD
+
 ---
 *Requirements defined: 2026-03-17*
-*Last updated: 2026-03-17 after roadmap creation*
+*Last updated: 2026-03-27 — v1.1 Typography Intelligence requirements added*
