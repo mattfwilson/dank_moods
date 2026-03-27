@@ -1,6 +1,8 @@
 import type { ThemeTokens } from "@/lib/tokens";
 
-const SHARED_BASE: Omit<ThemeTokens, "colors"> = {
+const SHARED_BASE: Omit<ThemeTokens, "colors" | "typography"> & {
+  typography: Omit<ThemeTokens["typography"], "headingFontFamily" | "bodyFontFamily" | "headingFontWeight" | "bodyFontWeight" | "headingFontStyle">;
+} = {
   typography: {
     fontFamilySans:    "Inter, system-ui, sans-serif",
     fontFamilyMono:    "JetBrains Mono, monospace",
