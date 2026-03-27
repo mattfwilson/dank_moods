@@ -142,7 +142,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — TDD RED: Failing test stubs for 5 new typography fields (TYPO-01) and bodyFontWeight floor (TYPO-02)
+- [x] 07-01-PLAN.md — TDD RED: Failing test stubs for 5 new typography fields (TYPO-01) and bodyFontWeight floor (TYPO-02)
 - [ ] 07-02-PLAN.md — TDD GREEN: Add 5 fields to typographySchema with .default() values + full regression (TYPO-01, TYPO-02)
 
 ### Phase 8: Preset Typography Personalization
@@ -211,7 +211,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 7. Schema Extension | 0/2 | Not started | - |
+| 7. Schema Extension | 1/2 | In Progress | - |
 | 8. Preset Typography Personalization | 0/TBD | Not started | - |
 | 9. Injector Enhancement | 0/TBD | Not started | - |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
