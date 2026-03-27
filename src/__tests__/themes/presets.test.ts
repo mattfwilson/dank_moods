@@ -88,3 +88,39 @@ describe("Static imports (GEN-04 offline proof)", () => {
     expect(typeof rose).toBe("object");
   });
 });
+
+describe("Preset typography personalization", () => {
+  it("Test 13: All 6 presets have distinct headingFontFamily values", () => {
+    const headingFonts = ALL_PRESETS.map((p) => p.typography.headingFontFamily);
+    const unique = new Set(headingFonts);
+    expect(unique.size).toBe(6);
+  });
+
+  it("Test 14: No two presets share the same heading/body font pairing", () => {
+    const pairings = ALL_PRESETS.map(
+      (p) => `${p.typography.headingFontFamily}|${p.typography.bodyFontFamily}`
+    );
+    const unique = new Set(pairings);
+    expect(unique.size).toBe(6);
+  });
+
+  it("Test 15: All font family values are non-empty strings", () => {
+    for (const preset of ALL_PRESETS) {
+      expect(preset.typography.headingFontFamily.length).toBeGreaterThan(0);
+      expect(preset.typography.bodyFontFamily.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("Test 16: bodyFontWeight >= 300 for all presets", () => {
+    for (const preset of ALL_PRESETS) {
+      expect(preset.typography.bodyFontWeight).toBeGreaterThanOrEqual(300);
+    }
+  });
+
+  it("Test 17: Only rose has headingFontStyle italic", () => {
+    expect(rose.typography.headingFontStyle).toBe("italic");
+    for (const preset of [slate, ember, frost, midnight, forest]) {
+      expect(preset.typography.headingFontStyle).toBe("normal");
+    }
+  });
+});
