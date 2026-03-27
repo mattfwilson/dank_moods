@@ -63,7 +63,7 @@
 - [ ] **TYPO-06**: LLM selects italic as the default heading style for editorial, romantic, and fashion aesthetics; only applied to fonts with expressive italic designs (Playfair Display, Cormorant Garamond, Lora, Fraunces)
 - [ ] **TYPO-07**: App dynamically loads LLM-selected Google Fonts via CSS API v2 (`<link>` injection) when a theme is applied or generated
 - [ ] **TYPO-08**: Font names are validated against the curated allowlist at runtime; hallucinated or unrecognized names fall back silently to an aesthetic-appropriate default font without showing an error
-- [ ] **TYPO-09**: All 6 preset themes updated with real Google Fonts family names matched to their visual aesthetics (removes shared Inter-only stack)
+- [x] **TYPO-09**: All 6 preset themes updated with real Google Fonts family names matched to their visual aesthetics (removes shared Inter-only stack)
 - [ ] **TYPO-10**: CSS export includes typography tokens (heading font family, body font family, weights, heading style) alongside color tokens
 
 ## v2 Requirements
@@ -129,7 +129,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TYPO-06 | Phase 10 | Pending |
 | TYPO-07 | Phase 9 | Pending |
 | TYPO-08 | Phase 10 | Pending |
-| TYPO-09 | Phase 8 | Pending |
+| TYPO-09 | Phase 8 | Complete |
 | TYPO-10 | Phase 11 | Pending |
 
 **v1 Coverage:**

@@ -159,7 +159,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 08-01-PLAN.md — Rename SHARED to SHARED_BASE, add per-preset Google Fonts typography, extend tests (TYPO-09)
+- [x] 08-01-PLAN.md — Rename SHARED to SHARED_BASE, add per-preset Google Fonts typography, extend tests (TYPO-09)
 
 ### Phase 9: Injector Enhancement
 **Goal**: Switching to any theme — generated or preset — causes the correct Google Fonts to load dynamically and render immediately, with all new CSS variables available to the component layer
