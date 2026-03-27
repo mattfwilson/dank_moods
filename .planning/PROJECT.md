@@ -23,7 +23,10 @@ Generate a mood, see it applied across real UI patterns immediately — so you c
 
 ### Validated
 
-(None yet — ship to validate)
+#### v1.1 Phase 07 — Schema Extension (Validated 2026-03-27)
+- [x] Token schema extended with 5 new typography fields: `headingFontFamily`, `bodyFontFamily`, `headingFontWeight`, `bodyFontWeight`, `headingFontStyle` — all with `.default()` values for backward compatibility
+- [x] `bodyFontWeight` minimum of 300 enforced at schema level (WCAG legibility floor)
+- [x] All test fixtures updated; 105/105 tests pass; 0 TS2739 errors
 
 ### Active
 
@@ -100,4 +103,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 — Milestone v1.1 started*
+*Last updated: 2026-03-27 — Phase 07 (schema-extension) complete*
