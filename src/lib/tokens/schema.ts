@@ -41,15 +41,20 @@ const shadcnColorSetSchema = z.object({
 });
 
 const typographySchema = z.object({
-  fontFamilySans:   z.string(),
-  fontFamilyMono:   z.string(),
-  fontSizeBase:     z.string(),
-  fontSizeSm:       z.string(),
-  fontSizeLg:       z.string(),
-  fontSizeXl:       z.string(),
-  fontWeight:       z.number().int().min(100).max(900),
-  fontWeightBold:   z.number().int().min(100).max(900),
-  lineHeight:       z.string(),
+  fontFamilySans:    z.string(),
+  fontFamilyMono:    z.string(),
+  fontSizeBase:      z.string(),
+  fontSizeSm:        z.string(),
+  fontSizeLg:        z.string(),
+  fontSizeXl:        z.string(),
+  fontWeight:        z.number().int().min(100).max(900),
+  fontWeightBold:    z.number().int().min(100).max(900),
+  lineHeight:        z.string(),
+  headingFontFamily: z.string().default("Inter"),
+  bodyFontFamily:    z.string().default("Inter"),
+  headingFontWeight: z.number().int().min(100).max(900).default(700),
+  bodyFontWeight:    z.number().int().min(300).max(900).default(400),
+  headingFontStyle:  z.string().default("normal"),
 });
 
 const shapeSchema = z.object({
