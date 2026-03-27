@@ -146,3 +146,11 @@ None — no external service configuration required for tests. The `ANTHROPIC_AP
 ---
 *Phase: 04-llm-generation*
 *Completed: 2026-03-18*
+
+## Self-Check: PASSED
+
+- FOUND: `src/app/api/generate/route.ts`
+- FOUND: `src/store/theme-store.ts`
+- FOUND: commit `5f2f87d` (Task 1)
+- FOUND: commit `7a3bb92` (Task 2)
+- Tests: 55/55 pass (`npx vitest run`)

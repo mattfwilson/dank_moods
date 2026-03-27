@@ -35,7 +35,7 @@ export function HistoryPanel() {
           </p>
         </div>
       ) : (
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className="history-scroll flex gap-2 overflow-x-auto pb-3">
           {history.map((entry) => {
             const isActive = activePreset === "history:" + entry.id;
             return (

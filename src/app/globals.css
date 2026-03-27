@@ -4,6 +4,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.history-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary)) hsl(var(--muted));
+}
+.history-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.history-scroll::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 9999px;
+}
+.history-scroll::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 9999px;
+}
+.history-scroll::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.7);
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
