@@ -28,6 +28,12 @@ Generate a mood, see it applied across real UI patterns immediately — so you c
 - [x] `bodyFontWeight` minimum of 300 enforced at schema level (WCAG legibility floor)
 - [x] All test fixtures updated; 105/105 tests pass; 0 TS2739 errors
 
+#### v1.1 Phase 08 — Preset Typography Personalization (Validated 2026-03-27)
+- [x] All 6 preset theme objects have distinct Google Fonts pairings (heading + body fonts) matched to each preset's visual aesthetic
+- [x] No two presets share the same heading+body font combination
+- [x] Shared typography constant replaced with per-preset typography overrides in presets.ts
+- [x] SHARED_BASE type uses `Omit` to exclude 5 new typography fields; all 110 tests pass
+
 ### Active
 
 #### v1.0 Requirements
@@ -103,4 +109,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 — Phase 07 (schema-extension) complete*
+*Last updated: 2026-03-27 — Phase 08 (preset-typography-personalization) complete*
