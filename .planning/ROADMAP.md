@@ -155,8 +155,11 @@ Plans:
   2. All preset font family values are real names from the Google Fonts catalog — applying a preset causes the correct fonts to visually render in the browser (verified by switching presets offline, then online)
   3. The shared `SHARED` typography constant is removed; every preset defines its own complete typography object satisfying the updated schema
   4. Switching between presets in the browser shows visually distinct typography with no FOUF — heading and body fonts change on every preset switch
-**Plans**: TBD
+**Plans**: 1 plan
 **UI hint**: yes
+
+Plans:
+- [ ] 08-01-PLAN.md — Rename SHARED to SHARED_BASE, add per-preset Google Fonts typography, extend tests (TYPO-09)
 
 ### Phase 9: Injector Enhancement
 **Goal**: Switching to any theme — generated or preset — causes the correct Google Fonts to load dynamically and render immediately, with all new CSS variables available to the component layer
@@ -213,7 +216,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 7. Schema Extension | 2/3 | In Progress |  |
-| 8. Preset Typography Personalization | 0/TBD | Not started | - |
+| 8. Preset Typography Personalization | 0/1 | Not started | - |
 | 9. Injector Enhancement | 0/TBD | Not started | - |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
 | 11. Export Enhancement | 0/TBD | Not started | - |
