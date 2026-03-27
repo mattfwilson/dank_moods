@@ -72,6 +72,11 @@ const mockTokens: ThemeTokens = {
     fontWeight: 400,
     fontWeightBold: 700,
     lineHeight: "1.5",
+    headingFontFamily: "Inter",
+    bodyFontFamily: "Inter",
+    headingFontWeight: 700,
+    bodyFontWeight: 400,
+    headingFontStyle: "normal",
   },
   shape: {
     borderRadiusSm: "0.25rem",

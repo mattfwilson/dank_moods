@@ -144,7 +144,7 @@ Plans:
 Plans:
 - [x] 07-01-PLAN.md — TDD RED: Failing test stubs for 5 new typography fields (TYPO-01) and bodyFontWeight floor (TYPO-02)
 - [x] 07-02-PLAN.md — TDD GREEN: Add 5 fields to typographySchema with .default() values + full regression (TYPO-01, TYPO-02)
-- [ ] 07-03-PLAN.md — Gap closure: Add 5 missing typography fields to 4 test fixture files (TS2739 fix)
+- [x] 07-03-PLAN.md — Gap closure: Add 5 missing typography fields to 4 test fixture files (TS2739 fix)
 
 ### Phase 8: Preset Typography Personalization
 **Goal**: Each of the 6 preset themes renders with a distinct font personality that matches its visual aesthetic — the app no longer looks typographically identical across all presets
