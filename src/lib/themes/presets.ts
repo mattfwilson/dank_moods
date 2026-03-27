@@ -1,6 +1,6 @@
 import type { ThemeTokens } from "@/lib/tokens";
 
-const SHARED: Omit<ThemeTokens, "colors"> = {
+const SHARED_BASE: Omit<ThemeTokens, "colors"> = {
   typography: {
     fontFamilySans:    "Inter, system-ui, sans-serif",
     fontFamilyMono:    "JetBrains Mono, monospace",
@@ -11,11 +11,6 @@ const SHARED: Omit<ThemeTokens, "colors"> = {
     fontWeight:        400,
     fontWeightBold:    700,
     lineHeight:        "1.5",
-    headingFontFamily: "Inter",
-    bodyFontFamily:    "Inter",
-    headingFontWeight: 700,
-    bodyFontWeight:    400,
-    headingFontStyle:  "normal",
   },
   shape: {
     borderRadiusSm: "0.25rem",
@@ -36,7 +31,15 @@ const SHARED: Omit<ThemeTokens, "colors"> = {
 
 // Slate — Neutral professional. Primary: blue.
 export const slate: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "DM Sans",
+    bodyFontFamily:    "Inter",
+    headingFontWeight: 600,
+    bodyFontWeight:    400,
+    headingFontStyle:  "normal",
+  },
   colors: {
     dark: {
       "background":             "#0f172a",
@@ -111,7 +114,15 @@ export const slate: ThemeTokens = {
 
 // Ember — Warm amber/terracotta. Primary: orange.
 export const ember: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "Fraunces",
+    bodyFontFamily:    "Nunito",
+    headingFontWeight: 700,
+    bodyFontWeight:    400,
+    headingFontStyle:  "normal",
+  },
   colors: {
     dark: {
       "background":             "#1c0f09",
@@ -186,7 +197,15 @@ export const ember: ThemeTokens = {
 
 // Frost — Clean cool-white minimal. Primary: sky blue.
 export const frost: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "Plus Jakarta Sans",
+    bodyFontFamily:    "Inter",
+    headingFontWeight: 300,
+    bodyFontWeight:    400,
+    headingFontStyle:  "normal",
+  },
   colors: {
     dark: {
       "background":             "#0c1a24",
@@ -261,7 +280,15 @@ export const frost: ThemeTokens = {
 
 // Midnight — Deep navy + neon accent. Primary: indigo.
 export const midnight: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "Space Grotesk",
+    bodyFontFamily:    "Sora",
+    headingFontWeight: 800,
+    bodyFontWeight:    400,
+    headingFontStyle:  "normal",
+  },
   colors: {
     dark: {
       "background":             "#07090f",
@@ -336,7 +363,15 @@ export const midnight: ThemeTokens = {
 
 // Forest — Earthy greens. Primary: green.
 export const forest: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "Lora",
+    bodyFontFamily:    "Source Sans 3",
+    headingFontWeight: 600,
+    bodyFontWeight:    400,
+    headingFontStyle:  "normal",
+  },
   colors: {
     dark: {
       "background":             "#0b150d",
@@ -411,7 +446,15 @@ export const forest: ThemeTokens = {
 
 // Rose — Soft pink/blush editorial. Primary: pink.
 export const rose: ThemeTokens = {
-  ...SHARED,
+  ...SHARED_BASE,
+  typography: {
+    ...SHARED_BASE.typography,
+    headingFontFamily: "Playfair Display",
+    bodyFontFamily:    "Raleway",
+    headingFontWeight: 700,
+    bodyFontWeight:    400,
+    headingFontStyle:  "italic",
+  },
   colors: {
     dark: {
       "background":             "#1a0c10",
