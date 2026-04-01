@@ -72,9 +72,9 @@ const mockTokens: ThemeTokens = {
     fontWeight: 400,
     fontWeightBold: 700,
     lineHeight: "1.5",
-    headingFontFamily: "Inter",
+    headingFontFamily: "DM Sans",
     bodyFontFamily: "Inter",
-    headingFontWeight: 700,
+    headingFontWeight: 600,
     bodyFontWeight: 400,
     headingFontStyle: "normal",
   },
@@ -95,18 +95,40 @@ const mockTokens: ThemeTokens = {
   },
 };
 
+const italicTokens: ThemeTokens = {
+  ...mockTokens,
+  typography: {
+    ...mockTokens.typography,
+    headingFontFamily: "Playfair Display",
+    headingFontWeight: 700,
+    headingFontStyle: "italic",
+  },
+};
+
+const lowercaseTokens: ThemeTokens = {
+  ...mockTokens,
+  typography: {
+    ...mockTokens.typography,
+    headingFontFamily: "space grotesk",
+    headingFontWeight: 800,
+  },
+};
+
 describe("applyTheme", () => {
   beforeEach(() => {
     // Clear any previously set CSS variables before each test
     document.documentElement.removeAttribute("style");
+    document.body.removeAttribute("style");
+    document.getElementById("dm-font-heading")?.remove();
+    document.getElementById("dm-font-body")?.remove();
     vi.restoreAllMocks();
   });
 
-  it("Test 1: calls setProperty exactly 24 times when mode is dark", async () => {
+  it("Test 1: calls setProperty exactly 28 times when mode is dark", async () => {
     const { applyTheme } = await import("@/lib/injector");
     const spy = vi.spyOn(document.documentElement.style, "setProperty");
     applyTheme(mockTokens, "dark");
-    expect(spy).toHaveBeenCalledTimes(24);
+    expect(spy).toHaveBeenCalledTimes(28);
   });
 
   it("Test 2: --background is a non-empty oklch() string after dark mode", async () => {
@@ -160,5 +182,52 @@ describe("applyTheme", () => {
     const { applyTheme } = await import("@/lib/injector");
     expect(() => applyTheme(mockTokens, "dark")).not.toThrow();
     expect(() => applyTheme(mockTokens, "light")).not.toThrow();
+  });
+
+  it("Test 7: injects heading font link tag with correct Google Fonts URL", async () => {
+    const { applyTheme } = await import("@/lib/injector");
+    applyTheme(mockTokens, "dark");
+    const link = document.getElementById("dm-font-heading") as HTMLLinkElement;
+    expect(link).not.toBeNull();
+    expect(link.href).toBe(
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap"
+    );
+  });
+
+  it("Test 8: injects body font link tag with correct Google Fonts URL", async () => {
+    const { applyTheme } = await import("@/lib/injector");
+    applyTheme(mockTokens, "dark");
+    const link = document.getElementById("dm-font-body") as HTMLLinkElement;
+    expect(link).not.toBeNull();
+    expect(link.href).toBe(
+      "https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap"
+    );
+  });
+
+  it("Test 9: italic headingFontStyle uses ital,wght format in URL", async () => {
+    const { applyTheme } = await import("@/lib/injector");
+    applyTheme(italicTokens, "dark");
+    const link = document.getElementById("dm-font-heading") as HTMLLinkElement;
+    expect(link).not.toBeNull();
+    expect(link.href).toBe(
+      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+    );
+  });
+
+  it("Test 10: normalizes lowercase font name to Title Case in URL", async () => {
+    const { applyTheme } = await import("@/lib/injector");
+    applyTheme(lowercaseTokens, "dark");
+    const link = document.getElementById("dm-font-heading") as HTMLLinkElement;
+    expect(link).not.toBeNull();
+    expect(link.href).toContain("family=Space+Grotesk");
+  });
+
+  it("Test 11: sets --font-display, --font-serif, --font-weight-heading, --font-weight-body on body", async () => {
+    const { applyTheme } = await import("@/lib/injector");
+    applyTheme(mockTokens, "dark");
+    expect(document.body.style.getPropertyValue("--font-display")).toBe("DM Sans");
+    expect(document.body.style.getPropertyValue("--font-serif")).toBe("Inter");
+    expect(document.body.style.getPropertyValue("--font-weight-heading")).toBe("600");
+    expect(document.body.style.getPropertyValue("--font-weight-body")).toBe("400");
   });
 });
