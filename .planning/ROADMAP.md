@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 7: Schema Extension** - Extend ThemeTokens with font family, weight, and style fields; enforce WCAG legibility floor in Zod (completed 2026-03-27)
 - [ ] **Phase 8: Preset Typography Personalization** - Update all 6 presets with distinct real Google Fonts matched to their visual aesthetics
-- [ ] **Phase 9: Injector Enhancement** - Load Google Fonts dynamically, inject new CSS variables, normalize font name casing
+- [x] **Phase 9: Injector Enhancement** - Load Google Fonts dynamically, inject new CSS variables, normalize font name casing (completed 2026-04-01)
 - [ ] **Phase 10: LLM System Prompt and CSS Bridge** - Teach the LLM font taxonomy + allowlist; add italic heading support; wire CSS variables and globals
 - [ ] **Phase 11: Export Enhancement** - Add typography tokens (families, weights, heading style) to the CSS export output
 
@@ -173,8 +173,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — TDD RED: Failing tests for Google Fonts link injection, italic URL format, normalization, and 4 new CSS variables (TYPO-07)
-- [ ] 09-02-PLAN.md — TDD GREEN: Implement injector enhancements to pass all tests (TYPO-07)
+- [x] 09-01-PLAN.md — TDD RED: Failing tests for Google Fonts link injection, italic URL format, normalization, and 4 new CSS variables (TYPO-07)
+- [x] 09-02-PLAN.md — TDD GREEN: Implement injector enhancements to pass all tests (TYPO-07)
 
 ### Phase 10: LLM System Prompt and CSS Bridge
 **Goal**: The LLM makes informed, aesthetic-appropriate font choices from a curated vocabulary — and those choices render correctly in the app via updated CSS variable wiring and a robust runtime fallback
@@ -221,6 +221,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10
 |-------|----------------|--------|-----------|
 | 7. Schema Extension | 2/3 | In Progress |  |
 | 8. Preset Typography Personalization | 0/1 | Not started | - |
-| 9. Injector Enhancement | 0/2 | Not started | - |
+| 9. Injector Enhancement | 2/2 | Complete   | 2026-04-01 |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
 | 11. Export Enhancement | 0/TBD | Not started | - |

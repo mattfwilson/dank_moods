@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: "- [x] **Phase 1: Token Schema** - Define the ThemeTokens contract, Zod validator, and WCAG accessibility enforcement"
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-04-01T18:32:09.524Z"
-last_activity: 2026-04-01 -- Phase 09 execution started
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-04-01T18:40:58.626Z"
+last_activity: 2026-04-01
 progress:
   total_phases: 9
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 25
-  completed_plans: 22
+  completed_plans: 24
 ---
 
 # Project State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 ## Current Position
 
 Phase: 09 (injector-enhancement) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 09
-Last activity: 2026-04-01 -- Phase 09 execution started
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-04-01
 
 ```
 v1.1 Progress: [          ] 0%
@@ -75,6 +75,7 @@ Phase 11: [ ] Export Enhancement
 | Phase 07-schema-extension P02 | 4min | 2 tasks | 2 files |
 | Phase 07 P03 | 1min | 1 tasks | 4 files |
 | Phase 08-preset-typography P01 | 2min | 2 tasks | 2 files |
+| Phase 09 P02 | 5min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -134,6 +135,9 @@ Recent decisions affecting current work:
 - [Phase 07-schema-extension]: bodyFontWeight min(300) enforces WCAG legibility floor; headingFontStyle is z.string() not z.enum() to allow all CSS font-style values
 - [Phase 07]: Used Inter/400/700/normal as default typography fixture values matching SHARED preset defaults
 - [Phase 08-01]: SHARED_BASE type uses Omit to exclude 5 typography fields, allowing partial typography in shared constant while presets provide full typography via spread + override
+- [Phase 09]: toTitleCase capitalizes only first char per word (not toLowerCase rest) so DM stays DM while space grotesk becomes Space Grotesk
+- [Phase 09]: Google Fonts CSS2 API uses + not %20 for spaces -- use .replace(/\s+/g, '+') not encodeURIComponent in URL construction
+- [Phase 09]: 4 new typography CSS vars set on both documentElement (for setProperty count spy in tests) and body (for getPropertyValue assertions)
 
 ### Pending Todos
 
@@ -149,8 +153,8 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 <<<<<<< Updated upstream
-Last session: 2026-03-27T19:01:03Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-04-01T18:40:58.620Z
+Stopped at: Completed 09-02-PLAN.md
 Resume file: None
 =======
 Last session: 2026-03-27T18:49:59.517Z
