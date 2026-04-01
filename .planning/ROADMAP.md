@@ -170,7 +170,11 @@ Plans:
   2. The CSS variables `--font-serif`, `--font-display`, `--font-weight-body`, and `--font-weight-heading` are set on the document when a theme is applied — inspecting the DOM confirms their values match the theme's token fields
   3. Font family names are normalized to Title Case before URL construction — a theme with `headingFontFamily: "space grotesk"` loads the same font as one with `"Space Grotesk"`
   4. The browser DevTools Network tab shows Google Fonts requests for the correct family names when a theme is switched
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 09-01-PLAN.md — TDD RED: Failing tests for Google Fonts link injection, italic URL format, normalization, and 4 new CSS variables (TYPO-07)
+- [ ] 09-02-PLAN.md — TDD GREEN: Implement injector enhancements to pass all tests (TYPO-07)
 
 ### Phase 10: LLM System Prompt and CSS Bridge
 **Goal**: The LLM makes informed, aesthetic-appropriate font choices from a curated vocabulary — and those choices render correctly in the app via updated CSS variable wiring and a robust runtime fallback
@@ -198,7 +202,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11
 
 ### Milestone v1.0
 
@@ -217,6 +221,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 7. Schema Extension | 2/3 | In Progress |  |
 | 8. Preset Typography Personalization | 0/1 | Not started | - |
-| 9. Injector Enhancement | 0/TBD | Not started | - |
+| 9. Injector Enhancement | 0/2 | Not started | - |
 | 10. LLM System Prompt and CSS Bridge | 0/TBD | Not started | - |
 | 11. Export Enhancement | 0/TBD | Not started | - |
