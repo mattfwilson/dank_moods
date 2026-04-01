@@ -34,6 +34,13 @@ Generate a mood, see it applied across real UI patterns immediately — so you c
 - [x] Shared typography constant replaced with per-preset typography overrides in presets.ts
 - [x] SHARED_BASE type uses `Omit` to exclude 5 new typography fields; all 110 tests pass
 
+#### v1.1 Phase 09 — Injector Enhancement (Validated 2026-04-01)
+- [x] `applyTheme` injects `<link id="dm-font-heading">` and `<link id="dm-font-body">` with correct Google Fonts CSS2 API URLs
+- [x] Italic `headingFontStyle` produces `ital,wght@0,N;1,N` URL format; normal produces `wght@N`
+- [x] Font names normalized to Title Case before URL construction (spaces → `+` for CSS2 API)
+- [x] 4 new CSS variables set on `document.body.style`: `--font-display`, `--font-serif`, `--font-weight-heading`, `--font-weight-body`
+- [x] All 115 tests pass; existing `--font-sans`/`--font-mono` handling preserved unchanged (TYPO-07 satisfied)
+
 ### Active
 
 #### v1.0 Requirements
@@ -109,4 +116,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 — Phase 08 (preset-typography-personalization) complete*
+*Last updated: 2026-04-01 — Phase 09 (injector-enhancement) complete. v1.1 milestone complete.*
