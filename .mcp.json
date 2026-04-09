@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "stitch": {
+      "command": "npx",
+      "args": ["@_davideast/stitch-mcp", "proxy"]
+    },
+    "nano-banana-2": {
+      "command": "node",
+      "args": ["/Users/matt.wilson/nano-banana-2-mcp/dist/index.js"],
+      "env": {
+        "GEMINI_API_KEY": "AIzaSyB09DHpYVLoHDf6karr9f2D9mzGrcxbUL0"
+      }
+    }
+  }
+}

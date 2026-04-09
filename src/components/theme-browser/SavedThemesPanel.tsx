@@ -36,17 +36,17 @@ export function SavedThemesPanel() {
                   ].join(" ")}
                 >
                   <div
-                    style={{ backgroundColor: entry.tokens.colors.light.primary }}
+                    style={{ backgroundColor: entry.tokens.colors[activeMode].primary }}
                     className="h-6 w-full"
                   />
                   <div style={{ height: "1px" }} className="bg-border" />
                   <div
-                    style={{ backgroundColor: entry.tokens.colors.light.background }}
+                    style={{ backgroundColor: entry.tokens.colors[activeMode].background }}
                     className="h-6 w-full"
                   />
                   <div style={{ height: "1px" }} className="bg-border" />
                   <div
-                    style={{ backgroundColor: entry.tokens.colors.light.accent }}
+                    style={{ backgroundColor: entry.tokens.colors[activeMode].accent }}
                     className="h-6 w-full"
                   />
                   <div className="px-2 py-1">

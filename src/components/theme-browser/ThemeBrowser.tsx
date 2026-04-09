@@ -102,10 +102,10 @@ export function ThemeBrowser() {
                     key="generated"
                     name="generated"
                     isActive={activePreset === "generated"}
-                    lightColors={{
-                      primary: generatedTheme.colors.light.primary,
-                      background: generatedTheme.colors.light.background,
-                      accent: generatedTheme.colors.light.accent,
+                    colors={{
+                      primary: generatedTheme.colors[activeMode].primary,
+                      background: generatedTheme.colors[activeMode].background,
+                      accent: generatedTheme.colors[activeMode].accent,
                     }}
                     onSelect={() => setGeneratedTheme(generatedTheme, generatedNarrative ?? "")}
                   />
@@ -120,17 +120,17 @@ export function ThemeBrowser() {
             )}
             {PRESET_NAMES.map((name) => {
               const preset = PRESETS[name];
-              const lightColors = {
-                primary: preset.colors.light.primary,
-                background: preset.colors.light.background,
-                accent: preset.colors.light.accent,
+              const swatchColors = {
+                primary: preset.colors[activeMode].primary,
+                background: preset.colors[activeMode].background,
+                accent: preset.colors[activeMode].accent,
               };
               return (
                 <SwatchCard
                   key={name}
                   name={name}
                   isActive={activePreset === name}
-                  lightColors={lightColors}
+                  colors={swatchColors}
                   onSelect={handlePresetSelect}
                 />
               );
